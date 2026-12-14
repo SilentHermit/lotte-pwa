@@ -657,16 +657,21 @@
     const lAge = Math.floor((Date.now()-Date.parse(l.date+'T00:00:00+09:00'))/86400000);
     const pAge = Math.floor((Date.now()-Date.parse(p.date+'T00:00:00+09:00'))/86400000);
     document.getElementById('drawStats').innerHTML = `
-      <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div><div class="analysis"><b>역대 출현 순위 · 1~${l.draw_no}회</b><br>${rank.filter(x=>x.c>=cutoff).map((x,i)=>`${i+1}. ${x.n}번 ${x.c}회`).join(' · ')}<br>15위와 동률이면 함께 표시합니다.</div></div>
+      <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div><div class="analysis"><b>역대 출현 순위 · 1~${l.draw_no}회</b><br>${rank.filter(x=>x.c>=cutoff).map((x,i)=>`${rank.findIndex(y=>y.c===x.c)+1}위 ${x.n}번 ${x.c}회`).join(' · ')}<br>15위와 동률이면 함께 표시합니다.</div></div>
       <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}</div><div class="analysis"><b>1등 당첨 조 출현 순위 · 1~${p.round}회</b><br>${groupRanking}<br><br><b>각 자리별 최다 출현 숫자</b><br>${positionRanking}<br>같은 숫자가 여러 자리에 나와도 자리별로 각각 셉니다.</div></div>
       <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 동행복권 결과를 수집한 외부 데이터 저장소 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">공식 결과 확인</a></div>`;
   }
   async function loadDrawStats(){
     try{
-      const responses = await Promise.all(['lotto','pension'].map(x=>fetch(`./data/${x}.json`, {cache:'no-store'})));
+      const responses = await Promise.all(['lotto','pension'].map(x=>fetch('https://raw.githubusercontent.com/SilentHermit/lotte-pwa/main/data/'+x+'.json',{cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5500)}).then(r=>{if(!r.ok) throw Error();return r}).catch(()=>fetch('./data/'+x+'.json',{cache:'no-store'}))));
       if(responses.some(r=>!r.ok)) throw new Error('통계 다운로드 실패');
-      const [lotto,pension] = await Promise.all(responses.map(r=>r.json()));
+      let [lotto,pension] = await Promise.all(responses.map(r=>r.json()));
       validDraws(lotto,'lotto'); validDraws(pension,'pension');
+      try {
+        const saved = JSON.parse(localStorage.getItem(STATS_KEY));
+        if(saved.lotto.length>lotto.length) lotto=validDraws(saved.lotto,'lotto');
+        if(saved.pension.length>pension.length) pension=validDraws(saved.pension,'pension');
+      } catch {}
       renderDrawStats(lotto,pension,navigator.onLine?'online':'cached');
       try{ localStorage.setItem(STATS_KEY, JSON.stringify({lotto,pension})); }catch(e){}
     }catch(e){
@@ -1177,6 +1182,8 @@
   window.addEventListener('load', async () => {
     updateNetworkBadge();
     loadDrawStats();
+    window.addEventListener("online",loadDrawStats);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden) loadDrawStats();});
 
     // 서비스워커 등록(오프라인)
     if('serviceWorker' in navigator){

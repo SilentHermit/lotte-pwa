@@ -1,5 +1,5 @@
 // 배포할 때마다 버전만 올리세요 (업데이트 트리거가 확실해짐)
-const CACHE = "lotto-pwa-nav-v4";
+const CACHE = "lotto-pwa-nav-v5";
 
 const CORE_ASSETS = [
   "./",
@@ -15,9 +15,8 @@ const CORE_ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(CORE_ASSETS);
-    // 새 버전이 오면 오래 기다리지 말고 활성화 가능하게
-    // (단, 실제 활성화는 message로 제어)
+    await cache.addAll(CORE_ASSETS.map(path=>new Request(path,{cache:'reload'})));
+    await self.skipWaiting();
   })());
 });
 
@@ -32,7 +31,7 @@ self.addEventListener("message", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith("lotto-pwa-nav-") && k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -47,14 +46,16 @@ self.addEventListener("fetch", (event) => {
 
   // (A) "페이지 이동(HTML)"은 network-first로: 업데이트 반영 최우선
   // req.mode === 'navigate' 는 SPA/PWA에서 페이지 로딩 요청에 해당
+  const index = new URL('./index.html',self.location.href);
+  if (isSameOrigin && url.pathname===index.pathname && req.mode!=='navigate') return;
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       try {
         // 온라인이면 최신 HTML을 먼저 받음
-        const fresh = await fetch(req);
+        const fresh = await fetch(req,{cache:"no-store"});
 
         // 최신 index.html을 캐시에 갱신 저장
-        if (isSameOrigin) {
+        if (fresh.ok && isSameOrigin && [index.pathname,self.registration.scope && new URL(self.registration.scope).pathname].includes(url.pathname)) {
           const cache = await caches.open(CACHE);
           await cache.put("./index.html", fresh.clone());
         }

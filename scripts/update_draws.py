@@ -27,7 +27,10 @@ def validate(rows, kind):
         else:
             if type(r.get('group')) is not int or not 1 <= r['group'] <= 5 or not isinstance(r.get('first'), str) or len(r['first']) != 6 or not r['first'].isascii() or not r['first'].isdigit():
                 raise ValueError(f'pension: invalid numbers at {r[key]}')
-            clean.append({'round': r[key], 'date': r['date'][:10], 'group': r['group'], 'first': r['first']})
+            bonus = r.get('bonus')
+            if not isinstance(bonus,str) or len(bonus)!=6 or not bonus.isascii() or not bonus.isdigit():
+                raise ValueError('Invalid pension bonus')
+            clean.append({'bonus': bonus, 'round': r[key], 'date': r['date'][:10], 'group': r['group'], 'first': r['first']})
     return clean
 
 def update(kind, filename, local_source=None):

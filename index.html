@@ -291,6 +291,10 @@
   <!-- HOME -->
   <section id="viewHome" class="grid">
     <div class="card">
+      <div class="cardHd"><div class="ttl">최신 추첨과 역대 출현 통계</div><div class="desc">1등 기본 번호 기준 · 보너스 번호 제외 · 과거 출현 횟수는 다음 당첨 확률을 높이지 않습니다.</div></div>
+      <div class="cardBd"><div id="drawStats" class="results" aria-live="polite">통계를 불러오는 중입니다.</div></div>
+    </div>
+    <div class="card">
       <div class="cardHd">
         <div class="ttl">선택</div>
         <div class="desc">로또 6/45 또는 연금복권720+ 생성기를 고르세요.</div>
@@ -333,7 +337,7 @@
       <div class="cardHd">
         <div class="ttl">로또 설정</div>
         <div class="desc">
-          핫넘버 TOP15 출현횟수 기반 가중치/혼합 지원. [Source](https://kr.lottolyzer.com/home/south-korea/6_slash_45-lotto/summary-view)
+          역대 출현 상위 15위(동률 포함)와 횟수를 기준으로 가중치/혼합 생성합니다.
         </div>
       </div>
       <div class="cardBd">
@@ -623,13 +627,56 @@
     setHistoryTab(tab);
   }
 
-  // ===== 로또: 핫넘버 가중치 (Lottolyzer TOP15 내장) =====
-  // [Source](https://kr.lottolyzer.com/home/south-korea/6_slash_45-lotto/summary-view)
-  const HOT_COUNTS = new Map([
-    [12,147],[34,143],[38,142],[27,141],[13,141],
-    [33,137],[45,137],[18,134],[16,133],[15,132],
-    [7,132],[14,132],[17,131],[20,131],[1,130]
-  ]);
+  // 최신 검증 데이터로 교체되는 통계. 데이터가 없으면 가중치 모드는 중단한다.
+  let HOT_COUNTS = new Map();
+  const STATS_KEY = 'draw_stats_cache_v1';
+  function validDraws(rows, type){
+    if(!Array.isArray(rows) || !rows.length) throw new Error('데이터가 비어 있습니다');
+    return rows.map((r, i) => {
+      const round = type === 'lotto' ? r.draw_no : r.round;
+      if(round !== i + 1 || !/^\d{4}-\d{2}-\d{2}/.test(r.date)) throw new Error('회차 또는 날짜가 올바르지 않습니다');
+      if(type === 'lotto'){
+        if(!Array.isArray(r.numbers) || r.numbers.length !== 6 || new Set(r.numbers).size !== 6 || r.numbers.some(n=>!Number.isInteger(n)||n<1||n>45)) throw new Error('로또 번호 오류');
+      }else if(!Number.isInteger(r.group) || r.group<1 || r.group>5 || !/^\d{6}$/.test(r.first)) throw new Error('연금 번호 오류');
+      return r;
+    });
+  }
+  function renderDrawStats(lotto, pension, status){
+    const counts = Array(46).fill(0);
+    lotto.forEach(r=>r.numbers.forEach(n=>counts[n]++));
+    const rank = Array.from({length:45}, (_,i)=>({n:i+1,c:counts[i+1]})).sort((a,b)=>b.c-a.c || a.n-b.n);
+    const cutoff = rank[14].c;
+    HOT_COUNTS = new Map(rank.filter(x=>x.c>=cutoff).map(x=>[x.n,x.c]));
+    const p = pension[pension.length-1], l = lotto[lotto.length-1];
+    const groups = Array(6).fill(0), digits = Array.from({length:6},()=>Array(10).fill(0));
+    pension.forEach(r=>{ groups[r.group]++; [...r.first].forEach((v,i)=>digits[i][Number(v)]++); });
+    const pos = ['십만','만','천','백','십','일'];
+    const groupRanking = [1,2,3,4,5].sort((a,b)=>groups[b]-groups[a]||a-b).map(n=>`${n}조 ${groups[n]}회`).join(' · ');
+    const positionRanking = digits.map((arr,i)=>{const max=Math.max(...arr);return `${pos[i]}의 자리: ${arr.map((n,j)=>n===max?j:null).filter(n=>n!==null).join(', ')} (${max}회)`;}).join('<br>');
+    const statusText = status === 'online' ? '앱 데이터 사용 (오프라인 캐시 포함 가능)' : '기기에 저장된 데이터';
+    const lAge = Math.floor((Date.now()-Date.parse(l.date+'T00:00:00+09:00'))/86400000);
+    const pAge = Math.floor((Date.now()-Date.parse(p.date+'T00:00:00+09:00'))/86400000);
+    document.getElementById('drawStats').innerHTML = `
+      <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div><div class="analysis"><b>역대 출현 순위 · 1~${l.draw_no}회</b><br>${rank.filter(x=>x.c>=cutoff).map((x,i)=>`${i+1}. ${x.n}번 ${x.c}회`).join(' · ')}<br>15위와 동률이면 함께 표시합니다.</div></div>
+      <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}</div><div class="analysis"><b>1등 당첨 조 출현 순위 · 1~${p.round}회</b><br>${groupRanking}<br><br><b>각 자리별 최다 출현 숫자</b><br>${positionRanking}<br>같은 숫자가 여러 자리에 나와도 자리별로 각각 셉니다.</div></div>
+      <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 동행복권 결과를 수집한 외부 데이터 저장소 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">공식 결과 확인</a></div>`;
+  }
+  async function loadDrawStats(){
+    try{
+      const responses = await Promise.all(['lotto','pension'].map(x=>fetch(`./data/${x}.json`, {cache:'no-store'})));
+      if(responses.some(r=>!r.ok)) throw new Error('통계 다운로드 실패');
+      const [lotto,pension] = await Promise.all(responses.map(r=>r.json()));
+      validDraws(lotto,'lotto'); validDraws(pension,'pension');
+      renderDrawStats(lotto,pension,navigator.onLine?'online':'cached');
+      try{ localStorage.setItem(STATS_KEY, JSON.stringify({lotto,pension})); }catch(e){}
+    }catch(e){
+      try{
+        const data = JSON.parse(localStorage.getItem(STATS_KEY));
+        validDraws(data.lotto,'lotto'); validDraws(data.pension,'pension');
+        renderDrawStats(data.lotto,data.pension,'cached');
+      }catch(err){ document.getElementById('drawStats').textContent='통계를 불러오지 못했습니다. 인터넷 연결을 확인하세요. 가중치와 혼합 생성은 통계를 불러온 후 사용할 수 있습니다.'; }
+    }
+  }
 
   function getWeight(num){
     if(!HOT_COUNTS.has(num)) return 1;
@@ -711,6 +758,7 @@
     const count = clampInt(document.getElementById('lottoCount').value, 1, 20, 5);
     const mode = document.getElementById('lottoMode').value;
     const mixHotCount = document.getElementById('mixHotCount').value;
+    if(mode !== 'uniform' && HOT_COUNTS.size === 0){ alert('최신 통계를 불러온 후 다시 시도해 주세요.'); return; }
     const modeLabel = (mode==='weighted') ? '가중치(핫 기반)' : (mode==='mix') ? '혼합(핫+랜덤)' : '완전 랜덤';
 
     const entries = [];
@@ -1128,6 +1176,7 @@
   // ===== 시작 =====
   window.addEventListener('load', async () => {
     updateNetworkBadge();
+    loadDrawStats();
 
     // 서비스워커 등록(오프라인)
     if('serviceWorker' in navigator){

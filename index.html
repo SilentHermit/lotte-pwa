@@ -268,6 +268,19 @@
   }
 }
 
+      #drawStats{grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+    .ranking{width:100%;border-collapse:collapse;font-size:15px}
+    .ranking caption{text-align:left;font-weight:750;padding:18px 0 9px;font-size:14px}
+    .ranking th,.ranking td{padding:7px 3px;text-align:center;border-bottom:1px solid var(--line)}
+    .ranking th{font-size:13px;color:#bac8e6;background:#ffffff08}
+    .ranking :is(th,td):first-child{text-align:left;width:26%;white-space:nowrap}
+    .ranking :is(th,td):last-child{text-align:right;width:28%;font-weight:700}
+    .ranking tr.lead{color:#ffdb8a;background:#ffd1660b}
+    .rankBall{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;color:#101928;background:#a4c6ff;margin:2px}
+    .ranking summary,#drawStats summary{cursor:pointer;color:#a9ccff;padding:12px 0;font-weight:700;font-size:14px}
+    #drawStats .itemMeta{font-size:14px;line-height:1.6}
+    @media(min-width:800px){#drawStats{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#drawStats>.desc{grid-column:1/-1}}
+    @media(max-width:420px){#viewHome .cardBd:has(#drawStats){padding:7px}#drawStats .item{padding:9px}.wrap{padding-bottom:190px}}
   </style>
 </head>
 
@@ -651,14 +664,33 @@
     const groups = Array(6).fill(0), digits = Array.from({length:6},()=>Array(10).fill(0));
     pension.forEach(r=>{ groups[r.group]++; [...r.first].forEach((v,i)=>digits[i][Number(v)]++); });
     const pos = ['십만','만','천','백','십','일'];
-    const groupRanking = [1,2,3,4,5].sort((a,b)=>groups[b]-groups[a]||a-b).map(n=>`${n}조 ${groups[n]}회`).join(' · ');
-    const positionRanking = digits.map((arr,i)=>{const max=Math.max(...arr);return `${pos[i]}의 자리: ${arr.map((n,j)=>n===max?j:null).filter(n=>n!==null).join(', ')} (${max}회)`;}).join('<br>');
+    const ball = (n,color='#a4c6ff') => `<span class="rankBall" style="background:${color}">${n}</span>`;
+    function table(title, first, second, rows){
+      return `<table class="ranking"><caption>${title}</caption><thead><tr><th scope="col">${first}</th><th scope="col">${second}</th><th scope="col">출현 횟수</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    }
+    function ranked(list, label){
+      return list.map(x=>{
+        const place=list.findIndex(y=>y.c===x.c)+1;
+        return `<tr class="${place<=3?'lead':''}"><td>${place}위</td><td>${label(x.n)}</td><td>${x.c}회</td></tr>`;
+      });
+    }
+    const hot = rank.filter(x=>x.c>=cutoff);
+    const rows = ranked(hot,n=>ball(n,['#ffda78','#96c8ff','#ffa49f','#c7d1df','#83e1b7'][Math.floor((n-1)/10)]));
+    const visible = hot.filter(x=>x.c>=hot[4].c).length;
+    const lottoRanking = table(`역대 출현 순위 · 1~${l.draw_no}회`,'순위','번호',rows.slice(0,visible))
+      + (visible<rows.length ? `<details><summary>15위까지 더 보기 · 동률 포함 ${rows.length}개</summary>${table('나머지 핫넘버','순위','번호',rows.slice(visible))}</details>`:'');
+    const orderedGroups = [1,2,3,4,5].map(n=>({n,c:groups[n]})).sort((a,b)=>b.c-a.c||a.n-b.n);
+    const groupRanking = table(`1등 당첨 조 · 1~${p.round}회`,'순위','당첨 조',ranked(orderedGroups,n=>n+'조'));
+    const positionRanking = table('자리별 최다 출현 숫자','자리','숫자',digits.map((arr,i)=>{
+      const max=Math.max(...arr);
+      return `<tr><td>${pos[i]}</td><td>${arr.map((v,n)=>v===max?ball(n):'').join('')}</td><td>각 ${max}회</td></tr>`.replace('각 ',arr.filter(v=>v===max).length>1?'각 ':'');
+    }));
     const statusText = status === 'online' ? '앱 데이터 사용 (오프라인 캐시 포함 가능)' : '기기에 저장된 데이터';
     const lAge = Math.floor((Date.now()-Date.parse(l.date+'T00:00:00+09:00'))/86400000);
     const pAge = Math.floor((Date.now()-Date.parse(p.date+'T00:00:00+09:00'))/86400000);
     document.getElementById('drawStats').innerHTML = `
-      <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div><div class="analysis"><b>역대 출현 순위 · 1~${l.draw_no}회</b><br>${rank.filter(x=>x.c>=cutoff).map((x,i)=>`${rank.findIndex(y=>y.c===x.c)+1}위 ${x.n}번 ${x.c}회`).join(' · ')}<br>15위와 동률이면 함께 표시합니다.</div></div>
-      <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}</div><div class="analysis"><b>1등 당첨 조 출현 순위 · 1~${p.round}회</b><br>${groupRanking}<br><br><b>각 자리별 최다 출현 숫자</b><br>${positionRanking}<br>같은 숫자가 여러 자리에 나와도 자리별로 각각 셉니다.</div></div>
+      <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div>${lottoRanking}</div>
+      <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}</div>${groupRanking}<details><summary>자리별 최다 출현 숫자 보기</summary>${positionRanking}</details></div>
       <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 동행복권 결과를 수집한 외부 데이터 저장소 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">공식 결과 확인</a></div>`;
   }
   async function loadDrawStats(){

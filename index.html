@@ -634,10 +634,10 @@
     if(!Array.isArray(rows) || !rows.length) throw new Error('데이터가 비어 있습니다');
     return rows.map((r, i) => {
       const round = type === 'lotto' ? r.draw_no : r.round;
-      if(round !== i + 1 || !/^\d{4}-\d{2}-\d{2}/.test(r.date)) throw new Error('회차 또는 날짜가 올바르지 않습니다');
+      if(round !== i + 1 || typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) throw new Error('회차 또는 날짜가 올바르지 않습니다');
       if(type === 'lotto'){
-        if(!Array.isArray(r.numbers) || r.numbers.length !== 6 || new Set(r.numbers).size !== 6 || r.numbers.some(n=>!Number.isInteger(n)||n<1||n>45)) throw new Error('로또 번호 오류');
-      }else if(!Number.isInteger(r.group) || r.group<1 || r.group>5 || !/^\d{6}$/.test(r.first)) throw new Error('연금 번호 오류');
+        if(!Number.isInteger(r.bonus_no)||r.bonus_no<1||r.bonus_no>45||!Array.isArray(r.numbers)||r.numbers.includes(r.bonus_no) || r.numbers.length !== 6 || new Set(r.numbers).size !== 6 || r.numbers.some(n=>!Number.isInteger(n)||n<1||n>45)) throw new Error('로또 번호 오류');
+      }else if(!Number.isInteger(r.group) || r.group<1 || r.group>5 || typeof r.first !== 'string' || !/^\d{6}$/.test(r.first)) throw new Error('연금 번호 오류');
       return r;
     });
   }

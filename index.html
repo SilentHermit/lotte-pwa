@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="app-version" content="2.2.0">
+  <meta name="app-version" content="2.3.0">
   <title>로또번호 생성기</title>
 
   <style>
@@ -254,6 +254,16 @@
 <div class="wrap">
   <!-- HOME -->
   <section id="viewHome" class="grid">
+    <section class="card"><div class="cardHd"><div class="ttl">최근 구매 결과</div><div class="desc">복권별 마지막 확인 회차 · 구매 표시한 번호만 집계</div></div>
+    <div class="cardBd"><div class="results" id="latestPaid"></div>
+    <div class="row" style="margin-top:12px"><button class="btn good" onclick="setView('history')">구매·당첨 기록</button>
+    <label class="btn primary">로또 QR 촬영<input type="file" hidden accept="image/*" capture="environment" onchange="scanPhoto(this)"></label></div>
+    <details style="margin:14px 0"><summary>QR 사진 선택 또는 주소 입력</summary><p class="desc">로또 6/45 전용 · 사진은 기기에서만 처리합니다. 같은 회차의 동일 조합은 한 번만 등록됩니다.</p>
+    <input type="file" style="width:100%" accept="image/*" onchange="scanPhoto(this)">
+    <div class="row"><input id="qrText" aria-label="로또 QR 주소" placeholder="QR 주소 붙여넣기"><button class="btn" onclick="readTicket(byId('qrText').value)">번호 확인</button></div></details>
+    <div class="row"><b>구매 손익</b><select id="ledgerPeriod" aria-label="집계 기간" onchange="dashboard()"><option value="month">이번 달</option><option value="year">올해</option><option value="all">전체 기간</option></select></div>
+    <div class="analysis" style="white-space:pre-line;font-size:15px;color:var(--text)" id="ledger"></div>
+    <div class="desc">구매 표시일 기준(기존 기록은 생성일) · 건당 1,000원 · 세전<br>로또 1~3등과 연금식 당첨금은 기록에서 입력하세요. 대기·미입력 건은 구매액만 포함합니다.</div></div></section>
     <div class="card">
       <div class="cardHd"><div class="ttl">최신 추첨과 출현 통계</div><div class="desc">1등 기본 번호 기준 · 보너스 번호 제외 · 과거 출현 횟수는 다음 당첨 확률을 높이지 않습니다.</div></div>
       <div class="cardBd"><label>통계 기간　<select id="period" onchange="changePeriod()"><option value="0">역대 전체</option><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select></label>
@@ -455,6 +465,7 @@
   </section>
 </div>
 
+<script src="./jsQR.js"></script>
 <script>
   // ===== 상태 =====
   const state = { view:'home', lastText:'', historyTab:'lotto' };
@@ -515,7 +526,7 @@
 
     if(view === 'home'){
       setTitle('번호 생성기', '오프라인에서도 동작하는 생성기');
-      showOnly('viewHome');
+      showOnly('viewHome');dashboard();
     } else if(view === 'lotto'){
       setTitle('로또번호 생성기', '결과는 기록에만 저장 (생성 화면은 초기화)');
       showOnly('viewLotto');
@@ -613,8 +624,10 @@
       const value=prompt('복권에 적힌 회차를 입력하세요.',target(type,item));
       if(value===null) return;
       if(!/^[1-9]\d{0,4}$/.test(value)) return alert('회차를 확인해 주세요.');
+      if(list.some(x=>x!==item&&ticketKey(type,x)===ticketKey(type,{...item,round:Number(value)})))return alert('같은 회차에 이미 저장된 번호입니다.');
+      if(Number(value)!==target(type,item))delete item.received;
       item.round=Number(value);
-    }else item.bought=!item.bought;
+    }else markPaid(item,!item.bought);
     saveArr(KEY[type],list);
     renderHistory();
   }
@@ -624,6 +637,8 @@
     return `<div class="analysis"><strong style="color:${r.win?'var(--good)':'var(--text)'}">${r.round||'—'}회${e.round?'':' (추정)'} · ${e.bought?'구매':'모의'} · ${r.label}</strong>
     ${r.detail?'<br>'+r.detail:''}
     <div class="actions" style="margin-top:8px"><button class="iconBtn" aria-pressed="${!!e.bought}" onclick="${action}false)">${e.bought?'구매 표시 해제':'구매 표시'}</button>
+    ${e.batch&&!e.bought?'<button class="iconBtn" onclick="buyBatch(\''+type+'\',\''+e.id+'\')">같이 생성한 번호 전체 구매 표시</button>':''}
+    ${e.bought&&r.win?'<span class="pill">'+(award(type,e,r)===null?'금액 미입력':money(award(type,e,r)))+'</span>'+((type==='lotto'?['1등','2등','3등']:['1등','2등','보너스']).includes(r.label)?'<button class="iconBtn" onclick="editAward(\''+type+'\',\''+e.id+'\')">금액 입력·수정</button>':''):''}
     <button class="iconBtn" onclick="${action}true)">회차 수정</button></div></div>`;
   }
   function filterTickets(type,list){
@@ -703,7 +718,7 @@
       <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div>${lottoRanking}</div>
       <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}${p.bonus?" · 보너스 "+p.bonus:""}</div>${groupRanking}<details><summary>자리별 최다 출현 숫자 보기</summary>${positionRanking}</details></div>
       <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 동행복권 결과를 수집한 외부 데이터 저장소 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">공식 결과 확인</a></div>`;
-    if(state.view==='history') renderHistory();
+    dashboard();if(state.view==='history') renderHistory();
   }
   async function loadDrawStats(){
     try{
@@ -796,18 +811,136 @@
     return {sum, odd, even, low, mid, high, consecutive, hotIn};
   }
 
-  function pushHistory(type, payload){
-    const key = (type==='lotto') ? KEY.lotto : KEY.pension;
-    const arr = loadArr(key);
-    payload.round=target(type,payload);
-    if(type==='lotto'){
-      payload.hot=payload.nums.filter(n=>HOT_COUNTS.has(n)).length;
-      payload.modeLabel+=' · '+byId('period').selectedOptions[0].textContent;
-    }
-    arr.unshift(payload);
-    saveArr(key, arr);
+  const money=n=>n.toLocaleString('ko-KR')+'원';
+  function ticketKey(type,e){
+    return target(type,e)+'/'+(type==='lotto'?[...e.nums].sort((a,b)=>a-b).join('-'):e.group+'-'+e.digits);
   }
-
+  function uniqueTicket(type,seen,make){
+    for(let i=0;i<500;i++){
+      const e=make(), key=ticketKey(type,e);
+      if(!seen.has(key)){seen.add(key);return e;}
+    }
+    return null;
+  }
+  function recordBatch(type,entries){
+    const list=loadArr(KEY[type]),batch=uuid();
+    for(const e of entries){
+      e.batch=batch;
+      e.round=target(type,e);
+      if(type==='lotto'){
+        e.hot=e.nums.filter(n=>HOT_COUNTS.has(n)).length;
+        e.modeLabel+=' · '+byId('period').selectedOptions[0].textContent;
+      }
+    }
+    saveArr(KEY[type],[...entries,...list]);
+  }
+  function markPaid(e,value){
+    e.bought=value;
+    if(value) e.paidAt=new Date().toISOString();
+    else delete e.paidAt;
+  }
+  function buyBatch(type,id){
+    const list=loadArr(KEY[type]), anchor=list.find(e=>e.id===id);
+    if(!anchor?.batch)return;
+    const items=list.filter(e=>e.batch===anchor.batch&&!e.bought);
+    if(!items.length||!confirm('같이 생성한 미표시 '+items.length+'건을 구매로 표시할까요?\n'+money(items.length*1000)+' · 실제 결제는 없습니다.'))return;
+    items.forEach(e=>markPaid(e,true));
+    saveArr(KEY[type],list);renderHistory();
+  }
+  function award(type,e,r){
+    if(!r.win)return 0;
+    const fixed=type==='lotto'?{'4등':50000,'5등':5000}:{'3등':1000000,'4등':100000,'5등':50000,'6등':5000,'7등':1000};
+    return fixed[r.label]??(Number.isSafeInteger(e.received)&&e.received>=0?e.received:null);
+  }
+  function editAward(type,id){
+    const list=loadArr(KEY[type]),e=list.find(x=>x.id===id);
+    const v=prompt('확인한 세전 당첨금 누계(원)를 입력하세요. 연금은 현재까지 받은 누계만 입력하세요.',e.received??'');
+    if(v===null)return;
+    if(!/^\d{1,13}$/.test(v))return alert('원 단위 숫자만 입력하세요.');
+    e.received=Number(v); saveArr(KEY[type],list);renderHistory();
+  }
+  function monthOf(ts){return new Date(Date.parse(ts)+32400000).toISOString().slice(0,7);}
+  function dashboard(){
+    let costs=0,prizes=0,waiting=0,missing=0;
+    const period=byId('ledgerPeriod').value,month=monthOf(nowISO());
+    const cards=[];
+    for(const type of ['lotto','pension']){
+      const paid=loadArr(KEY[type]).filter(e=>e.bought);
+      const rows=paid.map(e=>({e,r:result(type,e)}));
+      const last=rows.reduce((m,x)=>x.r.pending?m:Math.max(m,x.r.round),0);
+      const recent=rows.filter(x=>x.r.round===last),wins=recent.filter(x=>x.r.win);
+      const pending=rows.filter(x=>x.r.pending).length;
+      cards.push('<div class="item"><b>'+(type==='lotto'?'로또 6/45':'연금복권720+')+'</b><div class="desc">'+
+        (last?last+'회 · 구매 '+recent.length+'건 · 당첨 '+wins.length+'건'+(wins.length?' · '+[...new Set(wins.map(x=>x.r.label))].sort().join(', '):''):'확정된 구매 결과 없음')+
+        ' · 대기 '+pending+'건</div></div>');
+      for(const {e,r} of rows){
+        if(period!=='all'&&!monthOf(e.paidAt||e.ts).startsWith(period==='month'?month:month.slice(0,4)))continue;
+        costs+=1000;
+        if(r.pending)waiting++;
+        const amount=award(type,e,r);
+        if(amount===null)missing++;else prizes+=amount;
+      }
+    }
+    byId('latestPaid').innerHTML=cards.join('');
+    byId('ledger').textContent='구매 '+money(costs)+'  ·  당첨 '+money(prizes)+'\n'+
+      (waiting||missing?'잠정 ':'')+'순손익 '+money(prizes-costs)+'  ·  회수율 '+(costs?(100*prizes/costs).toFixed(1)+'%':'—')+
+      '\n추첨 대기 '+waiting+'건 · 금액 미입력 '+missing+'건';
+  }
+  function parseQR(raw){
+    const u=new URL(raw.trim());
+    if(!['http:','https:'].includes(u.protocol)||!['m.dhlottery.co.kr','www.dhlottery.co.kr','dhlottery.co.kr','m.lotto645.net'].includes(u.hostname))throw Error();
+    const v=u.searchParams.get('v')||'';
+    const m=/^(\d{3,4})([qmsn].*)$/i.exec(v);
+    if(!m||+m[1]<1||+m[1]>target('lotto',{ts:nowISO()}))throw Error();
+    let tail=m[2], games=[];
+    for(let i=0;i<5&&tail;i++){
+      const row=/^([qmsn])(\d{12})/i.exec(tail);
+      if(!row)break;
+      tail=tail.slice(13);
+      if(row[1].toLowerCase()==='n'){if(!/^0+$/.test(row[2]))throw Error();continue;}
+      const nums=row[2].match(/../g).map(Number).sort((a,b)=>a-b);
+      if(new Set(nums).size!==6||nums[0]<1||nums[5]>45)throw Error();
+      games.push({round:+m[1],nums});
+    }
+    if(!games.length||!/^\d{0,16}$/.test(tail))throw Error();
+    return games;
+  }
+  function readTicket(raw){
+    let games;
+    try{games=parseQR(raw)}catch{return alert('로또 6/45 QR 형식을 확인하세요. 등록하지 않았습니다.');}
+    const list=loadArr(KEY.lotto),batch=uuid(),seen=new Set(),changes=[];
+    for(const game of games){
+      const k=ticketKey('lotto',game);
+      if(seen.has(k))continue;
+      seen.add(k);
+      let entry=list.find(e=>ticketKey('lotto',e)===k);
+      if(entry?.bought)continue;
+      if(!entry){
+        entry={...game,id:uuid(),batch,ts:nowISO(),modeLabel:'실물 QR',fav:false};
+        list.unshift(entry);
+      }
+      entry.round=game.round;
+      changes.push(entry);
+    }
+    if(!changes.length)return alert('이미 구매로 표시된 번호입니다.');
+    if(!confirm(games[0].round+'회 · 구매 등록 '+changes.length+'건 · 중복 제외 '+(games.length-changes.length)+'건\n'+changes.map(e=>e.nums.join(' ')).join('\n')+'\n실물과 일치합니까?'))return;
+    changes.forEach(e=>markPaid(e,true));
+    saveArr(KEY.lotto,list);byId('qrText').value='';
+    byId('scopeFilter').value='paid';byId('winFilter').value='all';openHistoryTab('lotto');
+  }
+  async function scanPhoto(input){
+    const file=input.files[0];input.value='';if(!file)return;
+    const url=URL.createObjectURL(file);
+    let raw;
+    try{
+      const img=new Image();img.src=url;await img.decode();
+      const c=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(img.width,img.height));
+      c.width=img.width*scale;c.height=img.height*scale;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
+      raw=jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data;
+    }catch{}finally{URL.revokeObjectURL(url);}
+    if(raw)readTicket(raw);else alert('QR을 크게 촬영하거나 QR 주소를 붙여넣으세요.');
+  }
   function generateLotto(){
     const count = clampInt(document.getElementById('lottoCount').value, 1, 20, 5);
     const mode = document.getElementById('lottoMode').value;
@@ -815,13 +948,13 @@
     if(mode !== 'uniform' && HOT_COUNTS.size === 0){ alert('최신 통계를 불러온 후 다시 시도해 주세요.'); return; }
     const modeLabel = (mode==='weighted') ? '가중치(핫 기반)' : (mode==='mix') ? '혼합(핫+랜덤)' : '완전 랜덤';
 
-    const entries = [];
+    const entries = [], ts=nowISO(), seen=new Set(loadArr(KEY.lotto).map(e=>ticketKey('lotto',e)));
     for(let i=0;i<count;i++){
-      const nums = generateLottoOneSet(mode, mixHotCount);
-      const entry = { id: uuid(), ts: nowISO(), fav:false, nums, modeLabel };
-      pushHistory('lotto', entry);
+      const entry=uniqueTicket('lotto',seen,()=>({id:uuid(),ts,fav:false,nums:generateLottoOneSet(mode,mixHotCount),modeLabel}));
+      if(!entry)return alert('중복 없는 조합을 만들지 못했습니다. 다시 시도하세요.');
       entries.push(entry);
     }
+    recordBatch('lotto',entries);
     state.lastText = entries.map((e,i)=>`${i+1}) ${e.nums.join(', ')}`).join('\n');
     renderSavedNotice('resultsLotto', `${count}게임이 로또 기록에 저장되었습니다.`, 'lotto');
   }
@@ -835,19 +968,20 @@
 
   function generatePensionTickets(templateName, groupFn){
     const count = clampInt(document.getElementById('pensionCount').value, 1, 20, 5);
-    const entries = [];
+    const entries = [], ts=nowISO(), seen=new Set(loadArr(KEY.pension).map(e=>ticketKey('pension',e)));
     for(let i=0;i<count;i++){
-      const entry = {
-        id: uuid(),
-        ts: nowISO(),
+      const group=groupFn(i,count);
+      const entry=uniqueTicket('pension',seen,()=>({
+        id:uuid(),ts,
         fav:false,
-        group: groupFn(i, count),
+        group,
         digits: randomSixDigits(),
         template: templateName
-      };
-      pushHistory('pension', entry);
+      }));
+      if(!entry)return alert('중복 없는 번호를 만들지 못했습니다.');
       entries.push(entry);
     }
+    recordBatch('pension',entries);
     state.lastText = entries.map((e,i)=>`${i+1}) ${e.group}조 ${e.digits}`).join('\n');
     renderSavedNotice('resultsPension', `${count}매가 연금 기록에 저장되었습니다.`, 'pension');
   }
@@ -1021,7 +1155,7 @@
         const obj = JSON.parse(reader.result);
         for(const [kind,entries] of [['lotto',obj.lotto||[]],['pension',obj.pension||[]]]){
           for(const e of entries){
-            if(!/^[\w-]+$/.test(e.id)||typeof e.id!=='string'||!Number.isFinite(Date.parse(e.ts))||
+            if((e.paidAt!==undefined&&!Number.isFinite(Date.parse(e.paidAt)))||!/^[\w-]+$/.test(e.id)||typeof e.id!=='string'||!Number.isFinite(Date.parse(e.ts))||
               (e.round!==undefined&&(!Number.isSafeInteger(e.round)||e.round<1))||
               (e.hot!==undefined&&!Number.isInteger(e.hot))||/[<>]/.test(String(e.template)+String(e.modeLabel))) throw Error();
             if(kind==='lotto'){

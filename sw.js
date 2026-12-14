@@ -1,12 +1,14 @@
 // 배포할 때마다 버전만 올리세요 (업데이트 트리거가 확실해짐)
-const CACHE = "lotto-pwa-nav-v3";
+const CACHE = "lotto-pwa-nav-v4";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./offline.html",
-  "./sw.js"
+  "./sw.js",
+  "./data/lotto.json",
+  "./data/pension.json"
 ];
 
 // 1) 설치: 핵심 파일 미리 캐싱
@@ -62,6 +64,22 @@ self.addEventListener("fetch", (event) => {
         // 오프라인이면 캐시된 index.html로 대체
         const cached = await caches.match("./index.html", { ignoreSearch: true });
         return cached || (await caches.match("./offline.html")) || new Response("Offline", { status: 200 });
+      }
+    })());
+    return;
+  }
+
+  // 당첨 통계는 항상 네트워크를 먼저 확인하고 실패 시 마지막 캐시를 사용한다.
+  if (isSameOrigin && /\/data\/(lotto|pension)\.json$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const fresh = await fetch(req, {cache: 'no-store'});
+        if (!fresh.ok) throw new Error('data unavailable');
+        await cache.put(req, fresh.clone());
+        return fresh;
+      } catch (e) {
+        return (await cache.match(req, {ignoreSearch: true})) || new Response('Offline', {status: 503});
       }
     })());
     return;

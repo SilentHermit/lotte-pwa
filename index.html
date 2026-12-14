@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="app-version" content="2.1.0">
   <title>로또번호 생성기</title>
 
   <style>
@@ -73,7 +74,7 @@
     .dot{width:8px; height:8px; border-radius:999px; background:var(--good)}
     .dot.off{background:var(--bad)}
 
-    .wrap{max-width:980px; margin:0 auto; padding:14px 16px 120px;}
+    .wrap{max-width:980px; margin:0 auto; padding:14px 16px calc(22px + env(safe-area-inset-bottom));}
     .grid{display:grid; grid-template-columns:1fr; gap:12px;}
     @media (min-width: 920px){
       .grid.two{grid-template-columns: 420px 1fr; align-items:start;}
@@ -217,58 +218,8 @@
       background: linear-gradient(135deg, rgba(255,209,102,.08), rgba(121,167,255,.06));
     }
 
-    /* 하단 고정 바 (최신버전 적용) */
-    .bottomBar{
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-      background: linear-gradient(180deg, rgba(6,9,19,0), rgba(6,9,19,.88) 30%, rgba(6,9,19,.96));
-      backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(255,255,255,.10);
-      z-index: 999;
-    }
-    .bottomBarInner{
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 16px;
-      border: 1px solid rgba(255,255,255,.12);
-      background: rgba(255,255,255,.06);
-      box-shadow: var(--shadow);
-    }
-    .bottomBarText{display:flex; flex-direction:column; gap:3px; min-width:0;}
-    .bottomBarText b{font-size:13px; letter-spacing:-.2px}
-   .bottomBarText span{
-  font-size: 12px;
-  color: rgba(232,240,255,.68);
-
-  /* 기존의 nowrap/ellipsis 제거하고 2줄까지만 표시 */
-  white-space: normal;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  display: -webkit-box;
-  -webkit-line-clamp: 2;      /* 최대 2줄 */
-  -webkit-box-orient: vertical;
-
-  line-height: 1.35;
-  max-width: 52ch;            /* 너무 길게 늘어지지 않게(선택) */
-}
-@media (max-width: 420px){
-  .bottomBarInner{
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .bottomBarText span{
-    max-width: none;              /* 좁은 화면에서는 제한 해제 */
-  }
-}
-
-      #drawStats{grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+    #versionInfo{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+    #drawStats{grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
     .ranking{width:100%;border-collapse:collapse;font-size:15px}
     .ranking caption{text-align:left;font-weight:750;padding:18px 0 9px;font-size:14px}
     .ranking th,.ranking td{padding:7px 3px;text-align:center;border-bottom:1px solid var(--line)}
@@ -280,7 +231,7 @@
     .ranking summary,#drawStats summary{cursor:pointer;color:#a9ccff;padding:12px 0;font-weight:700;font-size:14px}
     #drawStats .itemMeta{font-size:14px;line-height:1.6}
     @media(min-width:800px){#drawStats{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#drawStats>.desc{grid-column:1/-1}}
-    @media(max-width:420px){#viewHome .cardBd:has(#drawStats){padding:7px}#drawStats .item{padding:9px}.wrap{padding-bottom:190px}}
+    @media(max-width:420px){#viewHome .cardBd:has(#drawStats){padding:7px}#drawStats .item{padding:9px}}
   </style>
 </head>
 
@@ -342,8 +293,8 @@
         </div>
       </div>
     </div>
+  <footer id="versionInfo" role="status"></footer>
   </section>
-
   <!-- LOTTO -->
   <section id="viewLotto" class="grid two hidden">
     <div class="card">
@@ -498,22 +449,6 @@
     </div>
   </section>
 </div>
-
-<!-- 항상 보이는 하단 바 -->
-<div class="bottomBar">
-  <div class="bottomBarInner">
-    <div class="bottomBarText">
-      <b>최신버전 적용</b>
-      <span>업데이트가 안 보일 때 눌러주세요 (온라인 권장)</span>
-    </div>
-
-    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
-      <button class="btn warn" onclick="forceHardRefresh()">최신버전 적용</button>
-      <button class="btn ghost" onclick="resetPwaCache()">초기화</button>
-    </div>
-  </div>
-</div>
-
 
 <script>
   // ===== 상태 =====
@@ -1172,43 +1107,46 @@
     });
   }
 
-  // ===== 강제 새로고침(최신버전 적용) =====
-  async function forceHardRefresh(){
-  const ok = confirm(
-    "최신 버전을 강제로 다시 받아옵니다.\n\n" +
-    "• 오프라인 캐시는 재생성될 수 있어요\n" +
-    "• 온라인 상태에서 실행을 권장합니다\n\n" +
-    "지금 적용할까요?"
-  );
-  if(!ok) return;
-
-  try{
-    // 1) 서비스워커 업데이트 체크
-    if('serviceWorker' in navigator){
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.update().catch(()=>{})));
-
-      // 2) waiting 상태가 있으면 즉시 활성화 요청
-      regs.forEach(r => {
-        if(r.waiting) r.waiting.postMessage({ type:'SKIP_WAITING' });
-      });
-    }
-
-    // 3) 캐시 스토리지 삭제
-    if('caches' in window){
-      const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
-    }
-  }catch(e){
-    // 실패해도 다음 단계로 진행
+  // 배포 시 app-version을 올린다. HTML만 변경되어도 복귀 시 적용한다.
+  const versionSelector = 'meta[name="app-version"]';
+  const currentVersion = document.querySelector(versionSelector).content;
+  const reportVersion = msg => {
+    document.getElementById('versionInfo').textContent = 'v' + currentVersion + ' · ' + msg;
+  };
+  let checking = false;
+  async function checkVersion(){
+    if(!navigator.onLine) return reportVersion('오프라인');
+    if(checking || document.hidden) return;
+    checking = true;
+    reportVersion('업데이트 확인 중');
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),10000);
+    try {
+      const res = await fetch('./index.html',{cache:'no-store',signal:controller.signal});
+      if(!res.ok) throw Error();
+      const next = new DOMParser().parseFromString(await res.text(),'text/html').querySelector(versionSelector)?.content;
+      if(!next || !/^\d+\.\d+\.\d+$/.test(next)) throw Error();
+      if(next===currentVersion) return reportVersion('최신 버전');
+      if(next.localeCompare(currentVersion,'en',{numeric:true})<0) throw Error();
+      const key = 'lotto-update-'+next;
+      if(Date.now()-Number(sessionStorage.getItem(key))<60000) throw Error();
+      sessionStorage.setItem(key,String(Date.now()));
+      reportVersion('새 버전 적용 중');
+      const url = new URL(location.href);
+      url.searchParams.set('v',next);
+      location.replace(url.href);
+    } catch {
+      reportVersion(navigator.onLine?'업데이트 확인 지연':'오프라인');
+    } finally { clearTimeout(timer); checking=false; }
   }
-
-  // 4) 캐시 우회 쿼리로 재진입(현재 화면 hash 유지)
-  const base = location.origin + location.pathname;
-  const hash = location.hash || '#home';
-  location.replace(base + '?t=' + Date.now() + hash);
-}
-
+  function refreshApp(){
+    checkVersion();
+    if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('./').then(r=>r?.update()).catch(()=>{});
+  }
+  window.addEventListener('offline',()=>reportVersion('오프라인'));
+  window.addEventListener('online',refreshApp);
+  window.addEventListener('pageshow',e=>{if(e.persisted) refreshApp();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshApp();});
 
   // ===== 시작 =====
   window.addEventListener('load', async () => {
@@ -1217,9 +1155,10 @@
     window.addEventListener("online",loadDrawStats);
     document.addEventListener("visibilitychange",()=>{if(!document.hidden) loadDrawStats();});
 
+    checkVersion();
     // 서비스워커 등록(오프라인)
     if('serviceWorker' in navigator){
-      try{ await navigator.serviceWorker.register('./sw.js'); }catch(e){}
+      try{ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}); }catch(e){}
     }
 
     const initial = (location.hash || '#home').replace('#','') || 'home';

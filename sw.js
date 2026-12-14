@@ -1,9 +1,10 @@
 // 배포할 때마다 버전만 올리세요 (업데이트 트리거가 확실해짐)
-const CACHE = "lotto-pwa-nav-v5";
+const CACHE = "lotto-pwa-nav-v6";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./jsQR.js",
   "./manifest.webmanifest",
   "./offline.html",
   "./sw.js",

@@ -16,3 +16,8 @@ jobs:
         with:
           persist-credentials: false
       - run: node tests/regression.cjs
+      - name: Mobile layout smoke test
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          CHROMIUM_PATH="$(command -v google-chrome)" node tests/browser.cjs

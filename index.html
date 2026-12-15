@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="app-version" content="4.0.1">
+  <meta name="app-version" content="4.1.0">
   <title>로또번호 생성기</title>
 
   <style>
@@ -275,6 +275,17 @@
 .rules input{display:block;width:100%}
 .lab{padding:16px}.lab summary{font-weight:bold}.lab p{line-height:1.6;font-size:13px;color:var(--muted)}
 .lab select{margin:10px 0}.lab .ranking{font-size:13px}
+#guide{width:min(94vw,460px);max-height:90dvh;background:var(--bg1);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:16px;overscroll-behavior:contain}
+#guide::backdrop{background:#020617cc}
+#guide .row{gap:6px;flex-wrap:wrap}
+#guide a{color:#92d9ff}
+#guideList button{display:flex;justify-content:space-between;width:100%;padding:10px 8px;border:1px solid var(--line);border-radius:10px;margin:4px 0;background:var(--card);color:inherit;font:600 14px monospace}
+#guideList button[aria-pressed=true]{border-color:#65e5c2;background:#164044}
+#guideGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
+#guideGrid span{color:var(--muted);line-height:26px;font-size:13px}
+#guideGrid b{border-radius:7px;background:#79f2ce;color:#08211f;line-height:26px}
+#guide .btn{flex:1;padding:11px 6px}
+#guide button:disabled{opacity:.55}
 </style>
 </head>
 
@@ -321,7 +332,7 @@
 <div class="card lab"><b>과거 데이터 시뮬레이션</b><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></div></section><section id="viewSettings" class="grid hidden">
 <div class="card lab"><b>월별 구매 한도</b><p>두 복권 합산 · 초과 시 경고합니다. 0원으로 저장하면 해제됩니다.</p><input id="limitInput" type="number" min="0" aria-label="월 한도 원" placeholder="금액(원)"> <button class="btn primary" onclick="saveLimit()">저장</button><p id="budgetState"></p></div>
 <div class="card lab"><b>자동 백업 · 이 기기</b><p>기록 변경 시 최근 사본을 보관합니다. 삭제 직전 사본은 다음 변경 전까지 복원 가능합니다. 브라우저 데이터 삭제 시 사본도 지워지므로 기기 변경 전에는 JSON을 내보내세요.</p><p id="backupInfo"></p><button class="btn" onclick="restoreLocal()">누락 기록 복원</button> <button class="btn ghost" onclick="if(confirm('자동 백업 사본만 삭제할까요?')){localStorage.removeItem(backupKey);showBackup()}">사본 삭제</button></div>
-<details class="card lab"><summary>업데이트 내역 · v4.0.1</summary><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
+<details class="card lab"><summary>업데이트 내역 · v4.1.0</summary><p>4.1.0　구매 도우미 · 게임별 복사와 입력 체크, 선택 구매 등록</p><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
 <div class="row" style="margin-top:12px"><button class="btn" onclick="exportData()">내보내기(JSON)</button>
           <label class="btn" style="cursor:pointer">
             가져오기(JSON)
@@ -478,6 +489,15 @@
 <nav class="dock" aria-label="메인 메뉴"><div><button data-nav="home" onclick="setView('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg>홈</button><button data-nav="stats" onclick="setView('stats')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V13H7V20ZM11 20V4H14V20ZM18 20V9H21V20Z"/></svg>분석</button><button data-nav="lotto" onclick="setView('lotto')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3A9 9 0 1 1 11.99 3M12 8V16M8 12H16"/></svg>생성</button><button data-nav="history" onclick="setView('history')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3H19V21L15 19 12 21 9 19 5 21ZM9 8H15M9 13H15"/></svg>기록</button><button data-nav="settings" onclick="setView('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7H8M12 7H21M3 17H12M16 17H21M8 5H12V9H8ZM12 15H16V19H12Z"/></svg>설정</button></div></nav>
 
 <script src="./jsQR.js"></script>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><strong id="guideTitle">구매 도우미</strong><button class="iconBtn" onclick="byId('guide').close()">닫기 ×</button></div>
+<p class="desc">게임을 눌러 번호를 확인하세요. <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">동행복권 열기 ↗</a>에서 직접 입력하고 결제하세요.</p>
+<div class="row"><button class="iconBtn" id="guidePrev" onclick="moveGuide(-1)">‹ 이전</button><b id="guidePage"></b><button class="iconBtn" id="guideNext" onclick="moveGuide(1)">다음 ›</button></div>
+<div id="guideList"></div><div id="guideGrid"></div>
+<div class="row"><button class="btn" id="guideCopy" onclick="copyGuide()">번호 복사</button><button class="btn good" id="guideCheck" onclick="checkGuide()"></button></div>
+<p class="desc" id="guideInfo" aria-live="polite"></p>
+<button class="btn primary" style="width:100%" id="guideSave" onclick="saveGuide()">체크한 게임 구매 등록</button>
+</dialog>
 <script>
   // ===== 상태 =====
   const state = { view:'home', lastText:'', historyTab:'lotto' };
@@ -596,6 +616,7 @@
 
   function renderSavedNotice(targetId, msg, tab){
     const box = document.getElementById(targetId);
+    const first=loadArr(KEY[tab])[0];
     box.innerHTML = `
       <div class="item">
         <div class="itemTitle">저장 완료</div>
@@ -605,7 +626,7 @@
           <button class="btn" onclick="copyLastText()">방금 결과 텍스트 복사</button>
         </div>
         <div class="analysis">
-          생성 결과는 기록에 저장되었고, 생성 페이지는 깔끔하게 유지됩니다.
+          <button class="btn primary" style="width:100%" onclick="openGuide('${tab}','${first.id}')">구매 도우미 열기</button>
         </div>
       </div>
     `;
@@ -1058,6 +1079,74 @@
     if(value) e.paidAt=new Date().toISOString();
     else delete e.paidAt;
   }
+  let helper;
+  function openGuide(type,id){
+    const list=loadArr(KEY[type]), anchor=list.find(e=>e.id===id);
+    if(!anchor)return alert('기록을 찾을 수 없습니다.');
+    const items=list.filter(e=>e.id===id||(anchor.batch&&e.batch===anchor.batch&&target(type,e)===target(type,anchor)));
+    const key='guide:'+type+':'+items[0].id;
+    let checked=[];
+    try{checked=JSON.parse(sessionStorage.getItem(key)||'[]')}catch{}
+    helper={type,items,key,index:items.indexOf(anchor),checks:new Set(items.filter(e=>!e.bought&&Array.isArray(checked)&&checked.includes(e.id)).map(e=>e.id))};
+    drawGuide();
+    byId('guide').showModal();
+    byId('guide').scrollTop=0;
+  }
+  function guideText(type,e){
+    return type==='lotto'?e.nums.map(n=>String(n).padStart(2,'0')).join(' '):e.group+'조 '+e.digits;
+  }
+  function moveGuide(step){
+    helper.index=5*(Math.floor(helper.index/5)+step);
+    drawGuide();
+  }
+  function drawGuide(){
+    const {items,type,index,checks}=helper, e=items[index], start=index-index%5;
+    byId('guidePage').textContent=target(type,e)+'회 · '+(start/5+1)+' / '+Math.ceil(items.length/5);
+    byId('guidePrev').disabled=start===0;
+    byId('guideNext').disabled=start+5>=items.length;
+    byId('guideList').innerHTML=items.slice(start,start+5).map((x,i)=>
+      '<button aria-pressed="'+(x===e)+'" onclick="helper.index='+(start+i)+';drawGuide()"><b>'+'ABCDE'[i]+'</b><span>'+guideText(type,x)+'</span><small>'+(x.bought?'구매됨':checks.has(x.id)?'✓ 입력':'미입력')+'</small></button>').join('');
+    const grid=byId('guideGrid');
+    grid.innerHTML=Array.from({length:type==='lotto'?45:7},(_,i)=>{
+      if(type==='pension')return '<b>'+(i?e.digits[i-1]:e.group+'조')+'</b>';
+      const tag=e.nums.includes(i+1)?'b':'span';
+      return '<'+tag+'>'+(i+1)+'</'+tag+'>';
+    }).join('');
+    byId('guideCopy').textContent='ABCDE'[index%5]+' 번호 복사';
+    byId('guideCheck').disabled=!!e.bought;
+    byId('guideCheck').textContent=e.bought?'구매 등록됨':checks.has(e.id)?'입력 체크 해제':'입력 완료';
+    byId('guideInfo').textContent='전체 '+items.length+'건 중 입력 체크 '+checks.size+'건 · '+money(checks.size*1000)+' · 앱에서 결제되지 않습니다.';
+    byId('guideSave').disabled=!checks.size;
+  }
+  async function copyGuide(){
+    const g=helper,i=g.index,value=guideText(g.type,g.items[i]);
+    try{await navigator.clipboard.writeText(value);
+      if(helper===g&&helper.index===i)byId('guideCopy').textContent='복사 완료 ✓';
+    }catch{prompt('번호를 복사하세요.',value)}
+  }
+  function persistGuide(){
+    try{sessionStorage.setItem(helper.key,JSON.stringify([...helper.checks]))}catch{}
+    drawGuide();
+  }
+  function checkGuide(){
+    const {items,index,checks}=helper,e=items[index];
+    if(e.bought)return;
+    if(checks.has(e.id))checks.delete(e.id);else checks.add(e.id);
+    persistGuide();
+  }
+  function saveGuide(){
+    const {type,checks,items}=helper,list=loadArr(KEY[type]);
+    const selected=list.filter(e=>checks.has(e.id)&&!e.bought&&items.some(x=>x.id===e.id&&target(type,e)===target(type,x)&&guideText(type,e)===guideText(type,x)));
+    if(selected.length!==checks.size)return alert('기록이 변경되었습니다. 도우미를 닫고 다시 열어 주세요.');
+    if(!selected.length||!confirm('모든 페이지에서 체크한 '+selected.length+'건 · '+money(selected.length*1000)+'을 실제 구매하셨나요? 확인하면 구매 기록에만 반영됩니다.')||!allowCost(selected.length))return;
+    selected.forEach(e=>markPaid(e,true));
+    saveArr(KEY[type],list);
+    items.forEach(e=>{if(checks.has(e.id))e.bought=true});
+    checks.clear();persistGuide();
+    byId('guideInfo').textContent=selected.length+'건 구매 등록 완료 · 기록에서 확인할 수 있습니다.';
+    if(state.view==='history')renderHistory();
+    showBudget();
+  }
   function buyBatch(type,id){
     const list=loadArr(KEY[type]), anchor=list.find(e=>e.id===id);
     if(!anchor?.batch)return;
@@ -1271,6 +1360,7 @@
             <button class="iconBtn" onclick="deleteItem('${type}','${e.id}')">삭제</button>
           </div>
         </div>
+        <button class="iconBtn" onclick="openGuide('${type}','${e.id}')">구매 도우미</button>
         ${ticketPanel(type,e)}${analysisHtml}
       </div>
     `;

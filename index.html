@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="app-version" content="4.4.0">
+  <meta name="app-version" content="5.0.0">
   <title>로또번호 생성기</title>
 
   <style>
@@ -265,8 +265,8 @@
     @media(min-width:760px){#viewHome{grid-template-columns:1fr 1fr;align-items:start}#viewHome footer{grid-column:1/-1}.hero{position:sticky;top:112px}}
     @media(max-width:420px){.wrap{padding-inline:10px}.cardBd,.cardHd,.hero{padding-inline:13px}.row label select{width:100%}.row label{max-width:100%}#btnBack{padding:7px}.badge{font-size:11px}}
 #heat{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 0}
-#heat button{color:white;border:0;border-radius:8px;padding:7px 0;font:bold 15px system-ui;cursor:pointer}
-#heat small{display:block;font:11px system-ui}
+#heat button{color:var(--text);border:0;border-radius:8px;padding:7px 0;font:bold .94rem system-ui;cursor:pointer}
+#heat small{display:block;font:.76rem system-ui}
 @media(max-width:580px){#heat{grid-template-columns:repeat(5,1fr)}}
 .receipt{background:#fffaf0;color:#242d36;padding:15px;border-radius:10px;font-variant-numeric:tabular-nums}
 .receipt div{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #c4bbaa;margin:9px 0;padding-top:9px}
@@ -279,7 +279,7 @@
 #guide::backdrop{background:#020617cc}
 #guide .row{gap:6px;flex-wrap:wrap}
 #guide a{color:#92d9ff}
-#guideList button{display:flex;justify-content:space-between;width:100%;padding:10px 8px;border:1px solid var(--line);border-radius:10px;margin:4px 0;background:var(--card);color:inherit;font:600 14px monospace}
+#guideList button{display:flex;justify-content:space-between;width:100%;padding:10px 8px;border:1px solid var(--line);border-radius:10px;margin:4px 0;background:var(--card);color:inherit;font:600 min(.9rem,3.7vw) monospace}
 #guideList button[aria-pressed=true]{border-color:#65e5c2;background:#164044}
 #guideGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
 #guideGrid span{color:var(--muted);line-height:26px;font-size:13px}
@@ -293,40 +293,181 @@
 #pick button[aria-pressed=true]{background:#79f2ce;color:#08211f}
 #live video{width:100%;max-height:45vh}
 #purchase::backdrop,#live::backdrop{background:#020617cc}
+/* v5 • layout and display preferences */
+:root{color-scheme:dark;--bg0:#0c1524;--bg1:#152237;--card:#152237;--surface:#0f1b2d;--text:#eef5ff;--muted:#afc1d7;--line:#2b3c53;--accent:#78dbca;--on:#082d2a;--tint:#183c40;--good:#73e5b5;--warn:#ffcb78;--bad:#ff9595}
+:root[data-theme=light]{color-scheme:light;--bg0:#f4f6fb;--bg1:#fff;--card:white;--surface:#f5f8fc;--text:#152541;--muted:#52647c;--line:#dbe3ef;--accent:#006a62;--on:#fff;--tint:#dcf5ef;--good:#007257;--warn:#935400;--bad:#c42e46;--shadow:0 4px 16px #16335506}
+body,header{background:var(--bg0);color:var(--text)}
+body{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+h1{font-size:1.23rem;line-height:1.4;margin:0}
+h1:before{background:var(--accent);color:var(--on);content:'6';flex:none}
+.sub{font-size:.82rem}.topbar{gap:5px}.rightBtns{flex:none}
+.badge{background:var(--card);border:1px solid var(--line);font-size:.76rem}
+#btnBack{min-width:44px;padding:6px 9px}
+.wrap{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.card,.item,.analysis,.pill,.badge,.tab,.iconBtn,.btn{border-color:var(--line)}
+.card{border-radius:20px;box-shadow:var(--shadow);background:var(--card)}
+.item,.analysis,.pill,.tab,.iconBtn,.btn{background:var(--surface);color:var(--text)}
+#switcher,.tabs{background:var(--surface);border:1px solid var(--line);padding:4px;border-radius:16px}
+.tabs button{flex:1}.tab{border:0}
+.btn.primary,.btn.good,.tab.on{color:var(--on);background:var(--accent)}
+.btn.warn,.btn.ghost,.iconBtn,.quiet{background:transparent;color:var(--accent)}
+button,summary,label.btn{touch-action:manipulation;cursor:pointer}
+button,.btn,.tab,.iconBtn,summary,select,input:not([type=checkbox]){min-height:44px}
+summary{padding:11px 0;line-height:1.55}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #498df2;outline-offset:2px}
+button:active{transform:scale(.98)}
+select,input:not([type=checkbox]),textarea,#secret input{max-width:100%;min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--line);color-scheme:inherit;font-size:1rem}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input[type=checkbox]{vertical-align:middle}
+label:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:7px;min-height:44px}
+a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
+.ranking th{color:var(--muted);background:var(--surface)}
+.ranking tr.lead,.dock [aria-current=page]{background:var(--tint)}
+.dock{background:var(--card);box-shadow:0 -3px 16px #10204308}
+.dock button{font-size:.78rem;white-space:nowrap;padding:7px 1px}
+.dock svg{width:22px;height:22px}
+.ttl,.lab>b{font-size:1.08rem;font-weight:800}
+.desc,.itemMeta,.analysis,label,.lab p,.ranking th,.pill,#versionInfo{font-size:.85rem;color:var(--muted)}
+.btn,.tab,.iconBtn,summary,#drawStats summary,.ranking,.ranking caption{font-size:.91rem}
+.itemTitle,.analysis b{color:var(--text)}
+.itemTitle{font-size:1rem}
+#viewHome{gap:14px;align-items:start}
+.hero{position:relative;top:auto;background:radial-gradient(ellipse at 110% 0,#226e79,transparent 65%),linear-gradient(135deg,#162e52,#112545);color:#fff;border:0;padding:20px 22px 7px;box-shadow:0 7px 18px #0a234114}
+.drawLine,.split{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+.drawLine b,.extra{font-size:.9rem;color:#a0f1dd}
+.hero h2{font-size:1.26rem;letter-spacing:-.035em}
+.hero small{font-size:.8rem;color:#d0e3f2}
+.hero .balls{justify-content:space-between;gap:3px;max-width:400px}
+.balls .rankBall{width:min(12%,44px);font-size:clamp(.78rem,4vw,1.15rem)}
+.second{border-top:1px dashed #ffffff45;padding-top:14px}
+.hero .pnum{font-size:1.1rem;letter-spacing:0;margin:6px 0}
+.pnum strong{font-size:1.55rem;letter-spacing:.13em;margin-left:7px}
+.hero .row{margin-top:12px;padding:0;gap:0}
+.hero button:not(.primary){font-size:.85rem}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.quick button{display:grid;justify-items:center;align-content:start;gap:8px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px 0;font-size:.8rem;font-weight:750}
+.quick svg{width:27px;height:27px;color:var(--accent)}
+.quiet{font-size:.88rem;font-weight:750;border:0;padding:0 4px}
+.personal .cardHd{padding-top:8px}.personal .cardBd{padding-top:7px}
+#latestPaid .item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+#latestPaid .desc{grid-column:1/-1}
+#latestPaid .iconBtn{grid-row:1;grid-column:2;border:0;padding:4px}
+#notifications:not(:empty){margin-bottom:12px}
+.scanRow{margin-top:12px}.extraQR{margin-top:6px}
+#viewHome .btn{white-space:normal}
+#qrText{flex:1;min-width:118px}
+#bestBalls{display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px;text-align:center}
+#bestBalls>div{display:grid;gap:5px;justify-items:center}
+#bestBalls small{color:var(--muted)}#bestBalls b{font-size:.85rem}
+#spendBar{width:100%;height:10px;accent-color:var(--accent)}
+#ledger{white-space:normal!important}
+.amounts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.amounts span{color:var(--muted);font-size:.85rem}
+.amounts b{display:block;font-size:1rem;line-height:1.5}
+#guideList button[aria-pressed=true]{color:var(--text);background:var(--tint);border-color:var(--accent)}
+#guideGrid b,#pick button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.receipt .iconBtn{color:#07564c}
+#viewStats .lab,#viewSettings details{padding-block:8px}
+#viewStats .lab summary{font-size:1rem;color:var(--text)}
+#viewStats .lab{overflow:auto}
+#viewHistory .row label,.appearance label{flex:1;min-width:120px}
+#viewHistory select,.appearance select,.pensionActions button,#viewLotto button[onclick="generateLotto()"]{width:100%}
+#viewLotto .row>div:not(.analysis),#viewPension .row>div{flex:1 1 130px;min-width:0}
+#viewLotto .row input,#viewLotto .row select,#viewPension input[type=number],#viewPension select{width:100%}
+#viewLotto .row>#customBox{flex:1 0 100%}
+.pensionActions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 6px}
+.pensionActions button{padding:11px 3px}
+.pensionActions .primary{grid-column:1/-1}
+.appearance{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.appearance select{display:block;margin-top:4px}
+.results{scroll-margin-top:135px}
+#historyList .item{padding:12px}
+#historyList summary{color:var(--text)}
+#historyList .item .item{background:var(--card);margin-top:10px}
+#historyList .actions{gap:5px}
+#historyList .iconBtn{padding:7px 9px}
+#historyList .analysis{font-size:.88rem}
+@media(min-width:760px){
+ #viewHome{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"draw mine" "buttons mine" "top spend" "foot foot"}
+ .hero{grid-area:draw}.quick{grid-area:buttons}.personal{grid-area:mine}.spendCard{grid-area:spend}.topFive{grid-area:top}#versionInfo{grid-area:foot}
+ .personal,.topFive{align-self:stretch}
+}
+@media(max-width:480px){
+ .hero{padding:17px 14px 4px}.wrap{padding-inline:12px}
+ .quick{gap:5px}.quick button{font-size:min(.8rem,3.7vw)}
+ .dock button{font-size:min(.8rem,3.65vw)}
+ .badge{font-size:.7rem;padding:5px}
+ .topbar h1{font-size:1.05rem}.rightBtns{gap:4px}
+ .cardBd,.cardHd{padding-inline:13px}
+ #historyList .item{padding:9px}
+ .balls .rankBall{font-size:min(1rem,4.2vw)}
+}
+@media(max-width:370px){h1:before{display:none}.hero small{font-size:.73rem}.topbar{flex-wrap:wrap}.pensionActions button{font-size:.82rem}}
+#viewHistory .row label,.appearance label{min-width:0}
+#viewHistory .row label select{display:block}
+#viewSettings .lab select{max-width:100%}
+#viewHistory .row label{flex:1 1 145px}
+#viewHistory .row label select,#viewStats select{min-width:0}
+#viewHome .row>*,#viewSettings .row>*,#viewLotto .row>*,#viewPension .row>*{max-width:100%}
+#viewHome .quick button{min-width:0}
+#viewHome .hero{min-width:0}
+#viewLotto .rules label{min-width:0}
+.btn,.tab,.iconBtn{white-space:normal}
+#viewHistory label.pill{white-space:normal;max-width:100%}
+#viewSettings #limitInput{width:min(100%,240px)}
+#viewStats .ranking td,#viewStats .ranking th{white-space:normal}
+#viewStats .ranking{font-size:.86rem}
+#viewSettings .appearance label{flex-basis:128px}
+#viewHome #latestPaid .item{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:380px){#latestPaid .iconBtn{font-size:.76rem}.cardBd,.cardHd{padding-inline:11px}}
+#winSummary{font-size:.9rem!important}
+#guideGrid span,#guideGrid b{font-size:.88rem}
+#guideList button{flex-wrap:wrap;gap:3px}
+#viewHistory .itemTitle{line-height:1.6}
+#viewStats #heat button{min-height:46px}
+#viewStats #heat small{font-size:.72rem}
+#historyList .analysis strong{line-height:1.6}
 </style>
 </head>
 
 <body>
 <header>
   <div class="topbar">
-    <h1 id="appTitle">번호 생성기</h1>
+    <h1 id="appTitle">나의 복권</h1>
     <div class="rightBtns">
       <button class="btn ghost hidden" id="btnBack" onclick="goBack()">뒤로</button>
-    <div class="badge"><span class="dot" id="netDot"></span><span id="netText">Online</span></div>
+    <div class="badge"><span class="dot" id="netDot"></span><span id="netText">온라인</span></div>
     </div>
   </div>
 
   <div class="sub">
-    <span id="subtitle">오프라인에서도 동작하는 생성기</span>
+    <span id="subtitle">최신 추첨과 내 구매 내역</span>
   </div>
 </header>
 
 <div class="wrap">
   <!-- HOME -->
   <section id="viewHome" class="grid">
-<div class="hero"><div id="drawHero">최신 추첨 결과 확인 중</div><div class="row"><small id="syncState" role="status">자료 확인 중</small><button onclick="loadDrawStats()">새로고침</button></div><div class="row"><button onclick="setView('stats')">출현 순위 보기 ›</button><button class="btn primary" style="flex:none;padding:10px 16px" onclick="setView('lotto')">번호 생성</button></div></div>
-    <section class="card"><div class="cardHd"><div class="ttl">최근 구매 결과</div><div class="desc">복권별 마지막 확인 회차 · 구매 표시한 번호만 집계</div></div>
+<div class="hero"><div id="drawHero">최신 추첨 결과 확인 중</div><div class="row"><small id="syncState" role="status">자료 확인 중</small><button onclick="loadDrawStats()">새로고침</button></div></div>
+<div class="quick" aria-label="빠른 실행">
+<button onclick="setView('lotto')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5ZM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></svg>로또 생성</button>
+<button onclick="setView('pension')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v3m0 3v2m0 3v3"/></svg>연금 생성</button>
+<button onclick="startLive()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M6 12h12"/></svg>연속 QR</button>
+<button onclick="editPurchase('lotto')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l5-1L21 7l-4-4L5 15ZM14 6l4 4"/></svg>직접 등록</button></div>
+<section class="card personal"><div class="cardHd split"><div class="ttl">내 복권</div><button class="quiet" onclick="setView('history')">전체 기록 ›</button></div>
     <div class="cardBd"><div id="notifications" role="status"></div><div class="results" id="latestPaid"></div>
-    <div class="row" style="margin-top:12px"><button class="btn good" onclick="setView('history')">구매·당첨 기록</button>
+<div class="row scanRow">
     <label class="btn primary">로또 QR 촬영<input type="file" hidden accept="image/*" capture="environment" onchange="scanPhoto(this)"></label></div>
-    <div class="row"><button class="btn primary" onclick="editPurchase('lotto')">구매 번호 직접 등록</button><button class="btn" onclick="startLive()">로또 연속 QR</button></div>
-    <details style="margin:14px 0"><summary>QR 사진 선택 또는 주소 입력</summary><p class="desc">로또 6/45 전용 · 사진은 기기에서만 처리합니다. 같은 회차의 동일 조합은 한 번만 등록됩니다.</p>
+
+<details class="extraQR"><summary>QR 사진 선택 또는 주소 입력</summary><p class="desc">로또 6/45 전용 · 사진은 기기에서만 처리합니다. 같은 회차의 동일 조합은 한 번만 등록됩니다.</p>
     <input type="file" style="width:100%" accept="image/*" onchange="scanPhoto(this)">
     <div class="row"><input id="qrText" aria-label="로또 QR 주소" placeholder="QR 주소 붙여넣기"><button class="btn" onclick="readTicket(byId('qrText').value)">번호 확인</button></div></details>
-    <div class="row"><b>구매 손익</b><select id="ledgerPeriod" aria-label="집계 기간" onchange="dashboard()"><option value="month">이번 달</option><option value="year">올해</option><option value="all">전체 기간</option></select></div>
-    <p id="budgetHome" class="desc"></p>
+</div></section><section class="card cardBd spendCard">    <div class="row split"><b>구매 손익</b><select id="ledgerPeriod" aria-label="집계 기간" onchange="dashboard()"><option value="month">이번 달</option><option value="year">올해</option><option value="all">전체 기간</option></select></div>
+    <p id="budgetHome" class="desc"></p><progress hidden id="spendBar" aria-label="이번 달 구매 한도 사용률" max="100"></progress>
     <div class="analysis" style="white-space:pre-line;font-size:15px;color:var(--text)" id="ledger"></div>
-    <div class="desc">구매 표시일 기준(기존 기록은 생성일) · 건당 1,000원 · 세전<br>로또 1~3등과 연금식 당첨금은 기록에서 입력하세요. 대기·미입력 건은 구매액만 포함합니다.</div></div></section>
+<p class="desc">구매일 기준 · 1게임 1,000원 · 세전 금액입니다. 추첨 대기 및 당첨금 미입력 건은 구매액만 포함합니다.</p></section>
+<section class="card cardBd topFive"><div class="split"><div class="ttl">로또 출현 순위</div><button class="quiet" onclick="setView('stats')">전체 분석 ›</button></div><div id="rankPeriod" class="desc"></div><div id="bestBalls"></div></section>
   <footer id="versionInfo" role="status"></footer>
   </section>
 <section class="grid hidden" id="viewStats">
@@ -335,9 +476,9 @@
       <div class="cardBd"><label>통계 기간　<select id="period" onchange="changePeriod()"><option value="0">역대 전체</option><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select></label>
 <div class="desc" style="margin-bottom:12px">로또 가중치·혼합 생성에도 선택한 기간이 적용됩니다.</div><div id="drawStats" class="results" aria-live="polite">통계를 불러오는 중입니다.</div></div>
     </div>
-<div class="card lab"><b>로또 번호 분석</b><p>위에서 선택한 기간 기준 · 밝을수록 자주 나온 번호입니다. 번호를 눌러 상세 정보를 확인하세요.</p><div id="heat"></div><div class="analysis" id="detail"></div><p id="rare" style="white-space:pre-line"></p></div>
-<div class="card lab"><b>로또 생성 방식별 성과</b><p>선택 기간 중 판매 마감 전에 생성한 해당 회차 기록만 집계합니다. QR 등록 제외 · 당첨률은 3개 이상 일치 비율입니다.</p><select aria-label="성과 구분" id="perfScope" onchange="performanceTable()"><option value="all">전체</option><option value="paid">구매</option><option value="sim">모의</option></select><div id="perf"></div></div>
-<div class="card lab"><b>과거 데이터 시뮬레이션</b><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></div></section><section id="viewSettings" class="grid hidden">
+<details class="card lab"><summary>로또 번호 분석</summary><p>위에서 선택한 기간 기준 · 초록색이 진할수록 자주 나온 번호입니다. 번호를 눌러 상세 정보를 확인하세요.</p><div id="heat"></div><div class="analysis" id="detail"></div><p id="rare" style="white-space:pre-line"></p></details>
+<details class="card lab"><summary>로또 생성 방식별 성과</summary><p>선택 기간 중 판매 마감 전에 생성한 해당 회차 기록만 집계합니다. QR 등록 제외 · 당첨률은 3개 이상 일치 비율입니다.</p><select aria-label="성과 구분" id="perfScope" onchange="performanceTable()"><option value="all">전체</option><option value="paid">구매</option><option value="sim">모의</option></select><div id="perf"></div></details>
+<details class="card lab"><summary>과거 데이터 시뮬레이션</summary><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></details></section><section id="viewSettings" class="grid hidden"><section class="card lab"><b>화면 설정</b><div class="appearance"><label>화면 테마<select id="skin" onchange="appearance(true)"><option value="auto">기기 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></label><label>글자 크기<select id="typeSize" onchange="appearance(true)"><option value="16">기본</option><option value="18">크게</option><option value="20">아주 크게</option></select></label></div><p>이 기기에 저장되며 모든 탭에 적용됩니다.</p></section>
 <div class="card lab"><b>월별 구매 한도</b><p>두 복권 합산 · 초과 시 경고합니다. 0원으로 저장하면 해제됩니다.</p><input id="limitInput" type="number" min="0" aria-label="월 한도 원" placeholder="금액(원)"> <button class="btn primary" onclick="saveLimit()">저장</button><p id="budgetState"></p></div>
 <div class="card lab"><b>알림 설정</b><p>앱 실행·복귀 및 사용 중 갱신 시 확인합니다. 앱 종료 중에는 발송되지 않습니다.</p>
 <label><input type="checkbox" id="noticeWins" onchange="setNotice()"> 미확인 당첨 알림</label>
@@ -346,19 +487,19 @@
 <div class="card lab"><b>자동 백업 · 이 기기</b><p>최근 7개 변경본을 보관합니다. 복원은 빠진 기록만 추가하며 기존 기록은 유지합니다. 브라우저 데이터를 지우면 사본도 사라집니다.</p>
 <p id="backupInfo" role="status"></p><select id="copies" aria-label="복원할 백업" style="width:100%"></select>
 <div class="row"><button class="btn" onclick="restoreLocal()">누락 기록 복원</button><button class="btn ghost" onclick="if(confirm('이 기기의 자동 백업 사본을 모두 삭제할까요?')){localStorage.removeItem(backupKey);showBackup()}">사본 삭제</button></div></div>
-<details class="card lab"><summary>업데이트 내역 · v4.4.0</summary><p>4.4.0　최근 7개 백업 · 암호화 파일 · 당첨 및 지출 알림 · 로또 회차별 당첨금</p><p>4.3.0　직접 등록 · 연속 QR · 회차별 구매 및 수령 관리 · 생성 결과와 갱신 상태 개선</p><p>4.1.1　연금복권 생성 직후 조별 번호 표시 및 새 기록 보기 개선</p><p>4.1.0　구매 도우미 · 게임별 복사와 입력 체크, 선택 구매 등록</p><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 암호화 파일을 내보내세요. 일반 JSON과 기기 내 사본은 암호화되지 않습니다.</p></div><div class="cardBd">
+<details class="card lab"><summary>업데이트 내역 · v5.0.0</summary><p>5.0.0　홈과 내 복권 개편 · 화면 테마와 글자 크기 · 분석 메뉴 정리</p><p>4.4.0　최근 7개 백업 · 암호화 파일 · 당첨 및 지출 알림 · 로또 회차별 당첨금</p><p>4.3.0　직접 등록 · 연속 QR · 회차별 구매 및 수령 관리 · 생성 결과와 갱신 상태 개선</p><p>4.1.1　연금복권 생성 직후 조별 번호 표시 및 새 기록 보기 개선</p><p>4.1.0　구매 도우미 · 게임별 복사와 입력 체크, 선택 구매 등록</p><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 암호화 파일을 내보내세요. 일반 JSON과 기기 내 사본은 암호화되지 않습니다.</p></div><div class="cardBd">
 <div class="row" style="margin-top:12px"><button class="btn primary" onclick="askSecret()">암호화 내보내기</button><button class="btn" onclick="exportData()">일반 JSON 내보내기</button>
           <label class="btn" style="cursor:pointer">
             가져오기 · 일반/암호화 JSON
             <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)">
           </label>
-</div></div></div><div class="card"><div class="cardBd"><b>앱 정보</b><p class="desc" id="settingsVersion"></p><p class="desc">온라인에서 앱을 열거나 복귀하면 업데이트를 확인합니다. 오프라인에서는 저장된 회차를 사용합니다.</p><button class="btn ghost" style="color:#ff9cae" onclick="clearAllConfirm()">복권 기록 전체 삭제</button></div></div></section>
+</div></div></div><div class="card"><div class="cardBd"><b>앱 정보</b><p class="desc" id="settingsVersion"></p><p class="desc">온라인에서 앱을 열거나 복귀하면 업데이트를 확인합니다. 오프라인에서는 저장된 회차를 사용합니다.</p><button class="btn ghost" style="color:var(--bad)" onclick="clearAllConfirm()">복권 기록 전체 삭제</button></div></div></section>
 <div id="switcher" class="hidden"><button class="tab" onclick="setView('lotto')">로또 6/45</button><button class="tab" onclick="setView('pension')">연금복권720+</button></div>
   <!-- LOTTO -->
   <section id="viewLotto" class="grid two hidden">
     <div class="card">
       <div class="cardHd">
-        <div class="ttl">로또 설정</div>
+<div class="ttl">로또 6/45</div>
         <div class="desc">
           <span id="activePeriod">선택 기간</span> 출현 상위 15위(동률 포함)와 횟수를 기준으로 가중치/혼합 생성합니다.
         </div>
@@ -382,7 +523,7 @@
             <input id="mixHotCount" type="number" min="0" max="6" value="4" />
           </div>
 
-          <div id="customBox" class="analysis hidden" style="width:100%"><b>맞춤 조건</b><p>번호는 쉼표로 구분하세요. 나머지는 숫자 또는 범위(예: 2-4)를 입력하고 제한이 없으면 비워 두세요. 핫·콜드는 상위·하위 15개와 동률을 포함합니다.</p><div class="rules"><label>고정 번호<input id="fixed" placeholder="7,13"></label><label>제외 번호<input id="excluded" placeholder="4,19"></label><label>홀수<input id="rule_odd" placeholder="제한 없음"></label><label>핫넘버<input id="rule_hot" placeholder="제한 없음"></label><label>콜드넘버<input id="rule_cold" placeholder="제한 없음"></label><label>합계<input id="rule_sum" placeholder="100-170"></label><label>소수<input id="rule_prime" placeholder="제한 없음"></label><label>직전 회차 중복<input id="rule_repeat" placeholder="제한 없음"></label><label>최장 연속수<input id="rule_run" placeholder="제한 없음"></label><label>같은 끝자리 최대<input id="rule_ends" placeholder="제한 없음"></label><label>게임 간 최대 중복<input id="rule_overlap" placeholder="0-3"></label></div></div><button class="btn good" onclick="generateLotto()">생성</button>
+          <div id="customBox" class="analysis hidden" style="width:100%"><b>맞춤 조건</b><p>번호는 쉼표로 구분하세요. 나머지는 숫자 또는 범위(예: 2-4)를 입력하고 제한이 없으면 비워 두세요. 핫·콜드는 상위·하위 15개와 동률을 포함합니다.</p><div class="rules"><label>고정 번호<input id="fixed" placeholder="7,13"></label><label>제외 번호<input id="excluded" placeholder="4,19"></label><label>홀수<input id="rule_odd" placeholder="제한 없음"></label><label>핫넘버<input id="rule_hot" placeholder="제한 없음"></label><label>콜드넘버<input id="rule_cold" placeholder="제한 없음"></label><label>합계<input id="rule_sum" placeholder="100-170"></label><label>소수<input id="rule_prime" placeholder="제한 없음"></label><label>직전 회차 중복<input id="rule_repeat" placeholder="제한 없음"></label><label>최장 연속수<input id="rule_run" placeholder="제한 없음"></label><label>같은 끝자리 최대<input id="rule_ends" placeholder="제한 없음"></label><label>게임 간 최대 중복<input id="rule_overlap" placeholder="0-3"></label></div></div><button class="btn good" onclick="generateLotto()">로또 번호 생성</button>
 
         </div>
 
@@ -405,9 +546,9 @@
   <section id="viewPension" class="grid two hidden">
     <div class="card">
       <div class="cardHd">
-        <div class="ttl">연금복권720+ 설정</div>
+<div class="ttl">연금복권720+</div>
         <div class="desc">
-          “조(1~5) + 6자리(000000~999999)” 형식.
+1~5조와 여섯 자리 번호를 생성합니다.
         </div>
       </div>
       <div class="cardBd">
@@ -429,16 +570,16 @@
           </div>
         </div>
 
-        <div style="margin-top:12px" class="analysis">
-          <b>조 전략 템플릿</b><br/>
-          • 동일 번호 세트(5매 고정) · 랜덤조 · • 조 고정 · • 1~5조 균등분배 · • 선택조 랜덤
-        </div>
 
-        <div class="row" style="margin-top:10px; align-items:stretch">
-          <button class="btn primary" onclick="generatePensionRandom()">랜덤조 생성</button>
-          <button class="btn" onclick="generatePensionFixed()">조 고정 생성</button>
-          <button class="btn good" onclick="pensionSet()">동일 번호 1~5조 한 세트 (5매 고정)</button><button class="btn good" onclick="generatePensionBalanced()">1~5조 균등분배</button>
-        </div>
+<div class="pensionActions"><button class="btn primary" onclick="pensionSet()">동일 번호 1~5조 세트 생성 · 5매</button>
+<button class="btn" onclick="generatePensionRandom()">랜덤조</button><button class="btn" onclick="generatePensionFixed()">조 고정</button><button class="btn" onclick="generatePensionBalanced()">균등분배</button>
+
+
+
+
+
+</div><details class="choose"><summary>원하는 조만 선택해 생성</summary>
+
 
         <div class="row" style="margin-top:10px;">
           <div>
@@ -451,7 +592,7 @@
           </div>
           <button class="btn warn" onclick="generatePensionSelectedRandom()">선택조 랜덤 생성</button>
 
-        </div>
+        </div></details>
 
         <div style="margin-top:12px" class="pill">생성한 번호는 연금 기록에 자동 저장됩니다</div>
       </div>
@@ -472,7 +613,7 @@
   <section id="viewHistory" class="grid two hidden">
     <div class="card">
       <div class="cardHd">
-        <div class="ttl">기록 / 즐겨찾기</div>
+<div class="ttl">내 복권</div>
         <div class="desc">생성 시각 기준으로 회차를 배정합니다. 로또는 토요일 20시, 연금복권은 목요일 17시부터 다음 회차입니다. 실물과 다르면 회차를 수정하세요.</div>
       </div>
       <div class="cardBd">
@@ -500,7 +641,7 @@
     </div>
   </section>
 </div>
-<nav class="dock" aria-label="메인 메뉴"><div><button data-nav="home" onclick="setView('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg>홈</button><button data-nav="stats" onclick="setView('stats')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V13H7V20ZM11 20V4H14V20ZM18 20V9H21V20Z"/></svg>분석</button><button data-nav="lotto" onclick="setView('lotto')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3A9 9 0 1 1 11.99 3M12 8V16M8 12H16"/></svg>생성</button><button data-nav="history" onclick="setView('history')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3H19V21L15 19 12 21 9 19 5 21ZM9 8H15M9 13H15"/></svg>기록</button><button data-nav="settings" onclick="setView('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7H8M12 7H21M3 17H12M16 17H21M8 5H12V9H8ZM12 15H16V19H12Z"/></svg>설정</button></div></nav>
+<nav class="dock" aria-label="메인 메뉴"><div><button data-nav="home" onclick="setView('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg>홈</button><button data-nav="lotto" onclick="setView('lotto')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3A9 9 0 1 1 11.99 3M12 8V16M8 12H16"/></svg>번호 생성</button><button data-nav="history" onclick="setView('history')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3H19V21L15 19 12 21 9 19 5 21ZM9 8H15M9 13H15"/></svg>내 복권</button><button data-nav="stats" onclick="setView('stats')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V13H7V20ZM11 20V4H14V20ZM18 20V9H21V20Z"/></svg>분석</button><button data-nav="settings" onclick="setView('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7H8M12 7H21M3 17H12M16 17H21M8 5H12V9H8ZM12 15H16V19H12Z"/></svg>설정</button></div></nav>
 
 <script src="./jsQR.js"></script>
 <dialog id="secret" aria-label="파일 비밀번호"><form id="secretForm" onsubmit="event.preventDefault();finishSecret()">
@@ -575,10 +716,27 @@
   }
 
   // ===== 네트워크 배지 =====
+  function appearance(save=false){
+    if(typeof document.documentElement==='undefined')return;
+    const root=document.documentElement,skin=byId('skin'),size=byId('typeSize');
+    try{
+      if(save)localStorage.setItem('lotto.ui5',JSON.stringify([skin.value,size.value]));
+      else{
+        const [theme,n]=JSON.parse(localStorage.getItem('lotto.ui5')||'[]');
+        skin.value=['dark','light'].includes(theme)?theme:'auto';
+        size.value=['18','20'].includes(n)?n:'16';
+      }
+    }catch{}
+    root.dataset.theme=skin.value==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):skin.value;
+    root.style.fontSize=size.value+'px';
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.content=root.dataset.theme==='dark'?'#0c1524':'#f4f6fb';
+  }
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>appearance());
   function updateNetworkBadge(){
     const online = navigator.onLine;
     document.getElementById('netDot').classList.toggle('off', !online);
-    document.getElementById('netText').textContent = online ? 'Online' : 'Offline';
+    document.getElementById('netText').textContent = online ? '온라인' : '오프라인';
   }
   window.addEventListener('online', updateNetworkBadge);
   window.addEventListener('offline', updateNetworkBadge);
@@ -614,16 +772,16 @@
       setTitle('나의 복권', '최신 추첨과 내 구매 내역');
       showOnly('viewHome');try{dashboard()}catch(err){console.error(err);byId('ledger').textContent='구매 기록을 확인할 수 없습니다.'}
     } else if(view === 'lotto'){
-      setTitle('로또번호 생성기', '생성 후 번호를 확인하고 구매한 게임만 등록하세요');
+      setTitle('번호 생성', '생성 후 번호를 확인하고 구매한 게임만 등록하세요');
       showOnly('viewLotto');
       onLottoModeChanged();
       renderEmptyNotice('resultsLotto', '“생성”을 누르면 로또 기록에 저장됩니다.');
     } else if(view === 'pension'){
-      setTitle('연금복권720+ 생성기', '생성 후 번호를 확인하고 구매한 게임만 등록하세요');
+      setTitle('번호 생성', '생성 후 번호를 확인하고 구매한 게임만 등록하세요');
       showOnly('viewPension');
       renderEmptyNotice('resultsPension', '템플릿 버튼을 누르면 연금 기록에 저장됩니다.');
     } else if(view === 'history'){
-      setTitle('기록 / 즐겨찾기', '회차별 구매 및 생성 내역');
+      setTitle('내 복권', '회차별 구매 및 생성 내역');
       showOnly('viewHistory');
       renderHistory();
     }
@@ -659,7 +817,7 @@
     const box = document.getElementById(targetId);
     const first=entries[0]||loadArr(KEY[tab])[0];
     const preview=entries.length ? '<div class="analysis"><b>제'+first.round+'회 · '+entries.length+'매</b>'+
-      entries.map((e,i)=>'<div style="display:flex;flex-wrap:wrap;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+(tab==='lotto'?i+1+'게임':e.group+'조')+'</span><strong style="font:700 16px monospace;color:var(--text)">'+(tab==='lotto'?guideText(tab,e):e.digits)+'</strong></div>').join('')+'</div>' : '';
+      entries.map((e,i)=>'<div style="display:flex;flex-wrap:wrap;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+(tab==='lotto'?i+1+'게임':e.group+'조')+'</span><strong style="font:700 1rem monospace;color:var(--text)">'+(tab==='lotto'?guideText(tab,e):e.digits)+'</strong></div>').join('')+'</div>' : '';
     box.innerHTML = `
       <div class="item">
         <div class="itemTitle">저장 완료</div>
@@ -673,7 +831,7 @@
         </div>
       </div>
     `;
-    if(entries.length)box.scrollIntoView({block:'nearest'});
+    if(entries.length)box.scrollIntoView({block:'start'});
   }
 
   function openHistoryTab(tab,scope='paid'){
@@ -689,6 +847,7 @@
   // 최신 검증 데이터로 교체되는 통계. 데이터가 없으면 가중치 모드는 중단한다.
   let draws={lotto:[],pension:[]}, sourceState='cached';
   const byId=id=>document.getElementById(id);
+  appearance();
   function target(type,entry){
     if(Number.isSafeInteger(entry.round)&&entry.round>0) return entry.round;
     const first=Date.parse(type==='lotto'?'2002-12-07T20:00:00+09:00':'2020-05-07T17:00:00+09:00');
@@ -814,10 +973,12 @@
     const pAge = Math.floor((Date.now()-Date.parse(p.date+'T00:00:00+09:00'))/86400000);
     const colors=['#ffda78','#96c8ff','#ffa49f','#c7d1df','#83e1b7'];
     const drawBall=n=>ball(n,colors[Math.floor((n-1)/10)]);
-    byId('drawHero').innerHTML=`<small>로또 6/45 · ${l.date}</small><h2>제${l.draw_no}회 당첨번호</h2>
+    byId('rankPeriod').textContent=period.selectedOptions[0].textContent+' · 보너스 제외 · 동률은 번호순';
+    byId('bestBalls').innerHTML=rank.slice(0,5).map(({n,c})=>'<div><small>'+(1+rank.findIndex(x=>x.c===c))+'위</small>'+drawBall(n)+'<b>'+c+'회</b></div>').join('');
+    byId('drawHero').innerHTML=`<div class="drawLine"><b>로또 6/45</b><small>${l.date}</small></div><h2>제${l.draw_no}회 당첨번호</h2>
       <div class="balls">${l.numbers.map(drawBall).join('')} + ${drawBall(l.bonus_no)}</div>
-      <small>연금복권720+ · ${p.date}</small><h2>제${p.round}회 <span class="pnum">${p.group}조 ${p.first}</span></h2>
-      <p style="font-size:14px">${p.bonus?'보너스 '+p.bonus:''}</p>
+      <div class="drawLine second"><b>연금복권720+ · 제${p.round}회</b><small>${p.date}</small></div><div class="pnum">${p.group}조 <strong>${p.first}</strong></div>
+      <div class="extra">${p.bonus?'보너스 '+p.bonus:''}</div>
       ${lAge>=8||pAge>=8||status==='cached'?'<p>저장된 결과입니다. 회차를 확인하세요.</p>':''}`;
     byId('syncState').textContent=(status==='cached'?'기기 저장본': '앱 자료 확인')+' · '+new Date().toLocaleTimeString('ko-KR')+(lAge>=7||pAge>=7?' · 최신 회차 확인 필요':'');
     const statusText = status === 'online' ? '앱 데이터 사용 (오프라인 캐시 포함 가능)' : '기기에 저장된 데이터';
@@ -996,7 +1157,7 @@
   function insights(rows){
     const {counts,order}=frequency(rows),max=counts[order[0]];
     const gaps=universe.map(n=>({n,g:rows.length-1-rows.reduce((prev,d,i)=>d.numbers.includes(n)?i:prev,-1)})).sort((a,b)=>b.g-a.g);
-    byId('heat').innerHTML=universe.map(n=>'<button onclick="numberInfo('+n+')" style="background:rgba(76,216,181,'+(.06+.48*counts[n]/max)+')">'+n+'<small>'+counts[n]+'회</small></button>').join('');
+    byId('heat').innerHTML=universe.map(n=>'<button onclick="numberInfo('+n+')" style="background:rgba(76,216,181,'+(.06+.32*counts[n]/max)+')">'+n+'<small>'+counts[n]+'회</small></button>').join('');
     byId('rare').textContent='저빈도 5개 · '+order.slice(-5).reverse().map(n=>n+'번 '+counts[n]+'회').join(' / ')+'\n미출현 기간 상위 · '+gaps.slice(0,5).map(x=>x.n+'번 '+x.g+'회').join(' / ');
     numberInfo(order[0]);performanceTable();byId('simOut').textContent='';
   }
@@ -1048,6 +1209,8 @@
     try{limit=Number(localStorage.getItem(budgetKey));used=spend()}catch{return;}
     byId('limitInput').value=limit||'';
     byId('budgetState').textContent='이번 달 '+money(used)+(limit?' / '+money(limit)+' · '+money(Math.abs(limit-used))+(used>limit?' 초과':' 남음'):' · 한도 미설정');
+    byId('spendBar').hidden=!limit;
+    byId('spendBar').value=limit?Math.min(100,100*used/limit):0;
     byId('budgetHome').textContent=byId('budgetState').textContent;
   }
   function saveLimit(){
@@ -1312,9 +1475,7 @@
       }
     }
     byId('latestPaid').innerHTML=cards.join('');
-    byId('ledger').textContent='구매 '+money(costs)+'  ·  당첨 '+money(prizes)+'\n'+
-      (waiting||missing?'잠정 ':'')+'순손익 '+money(prizes-costs)+'  ·  회수율 '+(costs?(100*prizes/costs).toFixed(1)+'%':'—')+
-      '\n추첨 대기 '+waiting+'건 · 금액 미입력 '+missing+'건';
+    byId('ledger').innerHTML='<div class="amounts"><span>구매액<b>'+money(costs)+'</b></span><span>당첨금<b>'+money(prizes)+'</b></span><span>'+(waiting||missing?'잠정 ':'')+'순손익<b>'+money(prizes-costs)+'</b></span><span>회수율<b>'+(costs?(100*prizes/costs).toFixed(1)+'%':'—')+'</b></span></div><div class="desc">추첨 대기 '+waiting+'건 · 금액 미입력 '+missing+'건</div>';
   }
   function parseQR(raw){
     const u=new URL(raw.trim());

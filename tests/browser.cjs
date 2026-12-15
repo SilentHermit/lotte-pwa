@@ -12,6 +12,7 @@ const fs = require('node:fs');
  p.on('dialog',async d=>{messages.push(d.message());await d.accept()});
  await p.route('**/*',r=>{
    const name=new URL(r.request().url()).pathname.split('/').pop();
+   if(name==='native.js')return fs.existsSync('mobile/www/native.js')?r.fulfill({path:'mobile/www/native.js'}):r.fulfill({body:'',contentType:'application/javascript'});
    if(name==='index.html'||name==='jsQR.js')return r.fulfill({path:name});
    if(['lotto.json','pension.json'].includes(name))return r.fulfill({path:'data/'+name,headers:{'access-control-allow-origin':'*'}});
    return r.abort();
@@ -20,6 +21,8 @@ const fs = require('node:fs');
  await p.goto('https://app.test/index.html');
  await p.waitForSelector('#drawHero .rankBall');
  assert.equal(await p.locator('#drawHero .rankBall').count(),7);
+ assert.equal(await p.locator('a[href]').count(),0);
+ assert.equal(await p.locator('#viewSettings summary').filter({hasText:'개인정보 처리방침'}).count(),1);
  await go('lotto');
  await p.selectOption('#lottoMode','uniform');
  await p.fill('#lottoCount','5');

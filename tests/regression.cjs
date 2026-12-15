@@ -54,6 +54,26 @@ const tests=async()=>{
  flagTicket('lotto',win.id,'collected');
  assert(loadArr(KEY.lotto)[0].collected);
  assert.throws(()=>parseQR('https://invalid.example/?v=100q010203040506'));
+ assert.equal(award('lotto',win,result('lotto',win)),null);
+ const ref=draws.lotto.find(d=>d.prizes?.every(x=>x>0));
+ for(let i=1;i<=5;i++)assert.equal(award('lotto',{}, {win:true,round:ref.draw_no,label:i+'등'}),ref.prizes[i-1]);
+ assert.equal(award('lotto',{received:37},{win:true,round:ref.draw_no,label:'1등'}),37);
+ registerGames('lotto',[{round:ref.draw_no,nums:ref.numbers}],nowISO(),'수동');
+ assert(byId('notifications').innerHTML.includes('미확인 당첨'));
+ localStorage.setItem(budgetKey,'1000');notifyResults();
+ assert(byId('notifications').innerHTML.includes('100%'));
+ const original=backupData(),password='temporary-test-pass';
+ const encrypted=await cryptBackup(original,password);
+ assert.deepEqual(await cryptBackup(encrypted,password,true),original);
+ await assert.rejects(cryptBackup(encrypted,'wrong-test-password',true));
+ await assert.rejects(cryptBackup({...encrypted,payload:'AAAA'+encrypted.payload.slice(4)},password,true));
+ localStorage.setItem(backupKey,JSON.stringify(copies()[0]));
+ assert.equal(copies().length,1);
+ for(let i=0;i<10;i++) { const list=loadArr(KEY.lotto);list[0].fav=!list[0].fav;saveArr(KEY.lotto,list); }
+ assert.equal(copies().length,7);
+ saveArr(KEY.lotto,loadArr(KEY.lotto).slice(1));
+ applyBackup(original);
+ assert.equal(loadArr(KEY.lotto).length,original.lotto.length);
  console.log('Regression checks passed');
 };
 new Function(...Object.keys(env),html.split('<script>')[1].split('</script>')[0]+';return ('+tests.toString()+')()')(...Object.values(env))

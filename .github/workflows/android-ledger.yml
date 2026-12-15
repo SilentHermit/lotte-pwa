@@ -1,0 +1,57 @@
+name: Android ledger preview
+on:
+  push:
+    branches: [release/android-ledger]
+    paths: ['index.html','mobile/**','tests/**','.github/workflows/android-ledger.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ledger-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify local record processing
+        run: node tests/regression.cjs
+      - name: Prepare Android project
+        working-directory: mobile
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          if test -f package-lock.json; then npm ci; else npm install; fi
+          npm run prepareApp
+      - name: Build Android binaries
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease --stacktrace
+      - name: Check Android archive contents
+        run: |
+          unzip -tq mobile/android/app/build/outputs/bundle/release/app-release.aab
+          unzip -p mobile/android/app/build/outputs/apk/debug/app-debug.apk assets/public/index.html | cmp - index.html
+          unzip -p mobile/android/app/build/outputs/apk/debug/app-debug.apk assets/public/native.js | cmp - mobile/www/native.js
+      - name: Chrome checks
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          CHROMIUM_PATH="$(command -v google-chrome)" node tests/browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ledger-internal-preview
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile/android/app/build/outputs/bundle/release/app-release.aab
+            mobile/package-lock.json

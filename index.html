@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="app-version" content="4.0.0">
+  <meta name="app-version" content="4.0.1">
   <title>로또번호 생성기</title>
 
   <style>
@@ -305,6 +305,7 @@
     <input type="file" style="width:100%" accept="image/*" onchange="scanPhoto(this)">
     <div class="row"><input id="qrText" aria-label="로또 QR 주소" placeholder="QR 주소 붙여넣기"><button class="btn" onclick="readTicket(byId('qrText').value)">번호 확인</button></div></details>
     <div class="row"><b>구매 손익</b><select id="ledgerPeriod" aria-label="집계 기간" onchange="dashboard()"><option value="month">이번 달</option><option value="year">올해</option><option value="all">전체 기간</option></select></div>
+    <p id="budgetHome" class="desc"></p>
     <div class="analysis" style="white-space:pre-line;font-size:15px;color:var(--text)" id="ledger"></div>
     <div class="desc">구매 표시일 기준(기존 기록은 생성일) · 건당 1,000원 · 세전<br>로또 1~3등과 연금식 당첨금은 기록에서 입력하세요. 대기·미입력 건은 구매액만 포함합니다.</div></div></section>
   <footer id="versionInfo" role="status"></footer>
@@ -320,7 +321,7 @@
 <div class="card lab"><b>과거 데이터 시뮬레이션</b><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></div></section><section id="viewSettings" class="grid hidden">
 <div class="card lab"><b>월별 구매 한도</b><p>두 복권 합산 · 초과 시 경고합니다. 0원으로 저장하면 해제됩니다.</p><input id="limitInput" type="number" min="0" aria-label="월 한도 원" placeholder="금액(원)"> <button class="btn primary" onclick="saveLimit()">저장</button><p id="budgetState"></p></div>
 <div class="card lab"><b>자동 백업 · 이 기기</b><p>기록 변경 시 최근 사본을 보관합니다. 삭제 직전 사본은 다음 변경 전까지 복원 가능합니다. 브라우저 데이터 삭제 시 사본도 지워지므로 기기 변경 전에는 JSON을 내보내세요.</p><p id="backupInfo"></p><button class="btn" onclick="restoreLocal()">누락 기록 복원</button> <button class="btn ghost" onclick="if(confirm('자동 백업 사본만 삭제할까요?')){localStorage.removeItem(backupKey);showBackup()}">사본 삭제</button></div>
-<details class="card lab"><summary>업데이트 내역 · v4.0.0</summary><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
+<details class="card lab"><summary>업데이트 내역 · v4.0.1</summary><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
 <div class="row" style="margin-top:12px"><button class="btn" onclick="exportData()">내보내기(JSON)</button>
           <label class="btn" style="cursor:pointer">
             가져오기(JSON)
@@ -749,7 +750,9 @@
       <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div>${lottoRanking}</div>
       <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}${p.bonus?" · 보너스 "+p.bonus:""}</div>${groupRanking}<details><summary>자리별 최다 출현 숫자 보기</summary>${positionRanking}</details></div>
       <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 동행복권 결과를 수집한 외부 데이터 저장소 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">공식 결과 확인</a></div>`;
-    insights(lotto);dashboard();if(state.view==='history') renderHistory();
+    try { insights(lotto); } catch(error) { console.error('번호 분석',error); }
+    try { dashboard(); } catch(error) { console.error('구매 현황',error); }
+    if(state.view==='history') renderHistory();
   }
   async function loadDrawStats(){
     try{

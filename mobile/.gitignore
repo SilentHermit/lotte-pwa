@@ -1,0 +1,6 @@
+android/
+www/
+node_modules/
+capacitor.config.json
+*.jks
+*.keystore

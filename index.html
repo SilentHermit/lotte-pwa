@@ -5,14 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1220" />
 
-  <!-- iOS 홈화면(PWA) -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="로또번호 생성기">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="app-version" content="5.0.0">
-  <title>로또번호 생성기</title>
+  <meta name="app-version" content="1.0.0">
+  <title>내 복권 가계부</title>
 
   <style>
     :root{
@@ -442,7 +436,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
   </div>
 
   <div class="sub">
-    <span id="subtitle">최신 추첨과 내 구매 내역</span>
+    <span id="subtitle">비공식 기록 앱 · 판매 및 결제 기능 없음</span>
   </div>
 </header>
 
@@ -478,22 +472,34 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
     </div>
 <details class="card lab"><summary>로또 번호 분석</summary><p>위에서 선택한 기간 기준 · 초록색이 진할수록 자주 나온 번호입니다. 번호를 눌러 상세 정보를 확인하세요.</p><div id="heat"></div><div class="analysis" id="detail"></div><p id="rare" style="white-space:pre-line"></p></details>
 <details class="card lab"><summary>로또 생성 방식별 성과</summary><p>선택 기간 중 판매 마감 전에 생성한 해당 회차 기록만 집계합니다. QR 등록 제외 · 당첨률은 3개 이상 일치 비율입니다.</p><select aria-label="성과 구분" id="perfScope" onchange="performanceTable()"><option value="all">전체</option><option value="paid">구매</option><option value="sim">모의</option></select><div id="perf"></div></details>
-<details class="card lab"><summary>과거 데이터 시뮬레이션</summary><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></details></section><section id="viewSettings" class="grid hidden"><section class="card lab"><b>화면 설정</b><div class="appearance"><label>화면 테마<select id="skin" onchange="appearance(true)"><option value="auto">기기 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></label><label>글자 크기<select id="typeSize" onchange="appearance(true)"><option value="16">기본</option><option value="18">크게</option><option value="20">아주 크게</option></select></label></div><p>이 기기에 저장되며 모든 탭에 적용됩니다.</p></section>
+<details class="card lab"><summary>과거 데이터 시뮬레이션</summary><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></details></section><section id="viewSettings" class="grid hidden">
+<details class="card lab"><summary>개인정보 처리방침 · 시험판</summary>
+<p>2026년 12월 15일 · 운영 주체 SilentHermit · 내 복권 가계부</p>
+<p>회원가입, 광고, 행동 분석 없이 작동합니다. 복권 번호, 구매·당첨 기록, 설정 및 최대 7개 백업을 기기에 보관합니다. 개발자에게 이 기록을 전송하지 않습니다.</p>
+<p>카메라는 QR 촬영을 선택한 동안만 사용합니다. 선택한 사진과 QR은 기기에서 처리합니다. 인식한 번호는 등록을 확인하면 저장됩니다. 권한을 거부해도 직접 입력할 수 있습니다.</p>
+<p>추첨 자료를 갱신할 때 GitHub의 raw.githubusercontent.com에 접속하며 IP 주소와 일반 요청 정보가 전달됩니다. 개인 기록이나 사진은 요청에 포함되지 않습니다.</p>
+<p>기록 전체 삭제와 사본 삭제는 각각 실행합니다. 모든 앱 데이터는 기기 설정에서 삭제할 수 있습니다. 내보낸 파일은 직접 관리하세요. 공유할 때 선택한 앱에 파일이 전달됩니다. 기기 내부 사본과 일반 JSON은 별도로 암호화되지 않습니다.</p>
+<p>문의는 시험판 배포 담당자에게 해 주세요. 문의에 복권 사진이나 번호를 첨부하지 마세요.</p></details>
+<details class="card lab"><summary>이용 안내와 자료 출처</summary>
+<p>성인의 개인 기록 관리용입니다. 복권을 판매하거나 구매를 중개하지 않습니다. 번호 조합과 과거 통계는 당첨을 예측하거나 확률을 높이지 않습니다.</p>
+<p>공개 자료 papaya5rhw1984/lotto-data를 가공합니다. 누락 또는 지연이 있을 수 있습니다. 당첨금은 세전 참고값이며 당첨과 지급은 공식 발표 및 원본 복권으로 확인하세요. 같은 회차의 동일 번호는 한 번만 집계합니다.</p>
+<p>과도한 지출에 유의하세요. 월별 한도는 기록 시 경고용입니다. 기존 웹 기록은 별도 저장되므로 암호화 백업 파일로 옮기세요.</p>
+<details><summary>오픈소스 고지</summary><pre id="credits" style="white-space:pre-wrap;overflow-wrap:anywhere">jsQR · Capacitor</pre></details></details><section class="card lab"><b>화면 설정</b><div class="appearance"><label>화면 테마<select id="skin" onchange="appearance(true)"><option value="auto">기기 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></label><label>글자 크기<select id="typeSize" onchange="appearance(true)"><option value="16">기본</option><option value="18">크게</option><option value="20">아주 크게</option></select></label></div><p>이 기기에 저장되며 모든 탭에 적용됩니다.</p></section>
 <div class="card lab"><b>월별 구매 한도</b><p>두 복권 합산 · 초과 시 경고합니다. 0원으로 저장하면 해제됩니다.</p><input id="limitInput" type="number" min="0" aria-label="월 한도 원" placeholder="금액(원)"> <button class="btn primary" onclick="saveLimit()">저장</button><p id="budgetState"></p></div>
 <div class="card lab"><b>알림 설정</b><p>앱 실행·복귀 및 사용 중 갱신 시 확인합니다. 앱 종료 중에는 발송되지 않습니다.</p>
 <label><input type="checkbox" id="noticeWins" onchange="setNotice()"> 미확인 당첨 알림</label>
 <label><input type="checkbox" id="noticeLimit" onchange="setNotice()"> 월 한도 90%·100% 알림</label>
-<p id="noticeStatus" role="status"></p><button class="btn" id="systemToggle" onclick="enableSystem()">기기 알림 허용 요청</button></div>
-<div class="card lab"><b>자동 백업 · 이 기기</b><p>최근 7개 변경본을 보관합니다. 복원은 빠진 기록만 추가하며 기존 기록은 유지합니다. 브라우저 데이터를 지우면 사본도 사라집니다.</p>
+<p id="noticeStatus" role="status">앱 안에서만 표시</p></div>
+<div class="card lab"><b>자동 백업 · 이 기기</b><p>최근 7개 변경본을 보관합니다. 복원은 빠진 기록만 추가하며 기존 기록은 유지합니다. 앱 데이터를 지우면 사본도 사라집니다.</p>
 <p id="backupInfo" role="status"></p><select id="copies" aria-label="복원할 백업" style="width:100%"></select>
 <div class="row"><button class="btn" onclick="restoreLocal()">누락 기록 복원</button><button class="btn ghost" onclick="if(confirm('이 기기의 자동 백업 사본을 모두 삭제할까요?')){localStorage.removeItem(backupKey);showBackup()}">사본 삭제</button></div></div>
-<details class="card lab"><summary>업데이트 내역 · v5.0.0</summary><p>5.0.0　홈과 내 복권 개편 · 화면 테마와 글자 크기 · 분석 메뉴 정리</p><p>4.4.0　최근 7개 백업 · 암호화 파일 · 당첨 및 지출 알림 · 로또 회차별 당첨금</p><p>4.3.0　직접 등록 · 연속 QR · 회차별 구매 및 수령 관리 · 생성 결과와 갱신 상태 개선</p><p>4.1.1　연금복권 생성 직후 조별 번호 표시 및 새 기록 보기 개선</p><p>4.1.0　구매 도우미 · 게임별 복사와 입력 체크, 선택 구매 등록</p><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 암호화 파일을 내보내세요. 일반 JSON과 기기 내 사본은 암호화되지 않습니다.</p></div><div class="cardBd">
-<div class="row" style="margin-top:12px"><button class="btn primary" onclick="askSecret()">암호화 내보내기</button><button class="btn" onclick="exportData()">일반 JSON 내보내기</button>
+<details class="card lab"><summary>앱 안내 · 1.0.0 시험판</summary><p>내 복권 가계부는 개인의 복권 지출과 추첨 결과를 기록하는 독립 앱입니다. 동행복권이나 정부 기관이 운영하거나 보증하지 않습니다.</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 이 앱의 기기 저장소에 저장됩니다. 기기를 바꾸기 전에 암호화 파일을 내보내세요. 일반 JSON과 기기 내 사본은 암호화되지 않습니다.</p></div><div class="cardBd">
+<div class="row" style="margin-top:12px"><button class="btn primary" onclick="askSecret()">암호화 내보내기</button><button class="btn" onclick="if(confirm('일반 파일에는 복권 기록이 그대로 표시됩니다. 내보낼까요?'))exportData().catch(()=>alert('내보내기를 중단했습니다.'))">일반 JSON 내보내기</button>
           <label class="btn" style="cursor:pointer">
             가져오기 · 일반/암호화 JSON
             <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)">
           </label>
-</div></div></div><div class="card"><div class="cardBd"><b>앱 정보</b><p class="desc" id="settingsVersion"></p><p class="desc">온라인에서 앱을 열거나 복귀하면 업데이트를 확인합니다. 오프라인에서는 저장된 회차를 사용합니다.</p><button class="btn ghost" style="color:var(--bad)" onclick="clearAllConfirm()">복권 기록 전체 삭제</button></div></div></section>
+</div></div></div><div class="card"><div class="cardBd"><b>앱 정보</b><p class="desc" id="settingsVersion"></p><p class="desc">앱을 열면 회차 자료를 확인합니다. 통신이 어려울 때는 이전 자료를 사용합니다.</p><button class="btn ghost" style="color:var(--bad)" onclick="clearAllConfirm()">복권 기록 전체 삭제</button></div></div></section>
 <div id="switcher" class="hidden"><button class="tab" onclick="setView('lotto')">로또 6/45</button><button class="tab" onclick="setView('pension')">연금복권720+</button></div>
   <!-- LOTTO -->
   <section id="viewLotto" class="grid two hidden">
@@ -626,7 +632,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
           <label>대상<select id="scopeFilter" onchange="byId('winFilter').value='all';renderHistory()"><option value="all">전체 (모의 포함)</option><option value="paid" selected>구매 기록</option><option value="sim">생성 기록 · 미구매</option></select></label>
 <label>결과<select id="winFilter" onchange="renderHistory()"><option value="all">전체 기록</option><option value="wins">당첨 이력</option><option value="waiting">결과 대기</option><option value="new">구매 · 미확인</option><option value="unseenWins">구매 · 미확인 당첨</option><option value="due">구매 · 미수령</option></select></label></div>
 <div class="analysis" style="white-space:pre-line;font-size:14px" id="winSummary"></div>
-<div class="desc">대상별 누적 집계 · 구매 표시 전에는 모의 결과입니다. 실제 당첨은 <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener">동행복권</a>에서 확인하세요.</div>
+<div class="desc">대상별 누적 집계 · 구매 표시 전에는 모의 결과입니다. 실제 당첨은 동행복권 공식 발표에서 확인하세요.</div>
       </div>
     </div>
 
@@ -644,6 +650,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
 <nav class="dock" aria-label="메인 메뉴"><div><button data-nav="home" onclick="setView('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg>홈</button><button data-nav="lotto" onclick="setView('lotto')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3A9 9 0 1 1 11.99 3M12 8V16M8 12H16"/></svg>번호 생성</button><button data-nav="history" onclick="setView('history')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3H19V21L15 19 12 21 9 19 5 21ZM9 8H15M9 13H15"/></svg>내 복권</button><button data-nav="stats" onclick="setView('stats')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V13H7V20ZM11 20V4H14V20ZM18 20V9H21V20Z"/></svg>분석</button><button data-nav="settings" onclick="setView('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7H8M12 7H21M3 17H12M16 17H21M8 5H12V9H8ZM12 15H16V19H12Z"/></svg>설정</button></div></nav>
 
 <script src="./jsQR.js"></script>
+<script src="./native.js"></script>
 <dialog id="secret" aria-label="파일 비밀번호"><form id="secretForm" onsubmit="event.preventDefault();finishSecret()">
 <b id="secretTitle"></b><p>비밀번호는 저장하지 않습니다. 분실하면 암호화 파일을 복원할 수 없습니다.</p>
 <input id="pass1" type="password" autocomplete="off" required minlength="10" maxlength="256" placeholder="비밀번호 10자 이상" aria-label="비밀번호">
@@ -661,13 +668,13 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
 <button class="btn primary" onclick="submitEntry()">구매 기록 저장</button></dialog>
 <dialog id="live" aria-label="연속 QR"><div class="row"><b>로또 QR 연속 인식</b><button class="iconBtn" onclick="byId('live').close()">종료 ×</button></div><video id="camera" muted playsinline></video><p id="liveMsg" role="status"></p><button class="btn good" onclick="finishLive()">인식한 번호 확인 및 등록</button></dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
-<div class="row"><strong id="guideTitle">구매 도우미</strong><button class="iconBtn" onclick="byId('guide').close()">닫기 ×</button></div>
-<p class="desc">게임을 눌러 번호를 확인하세요. <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">동행복권 열기 ↗</a>에서 직접 입력하고 결제하세요.</p>
+<div class="row"><strong id="guideTitle">용지 대조</strong><button class="iconBtn" onclick="byId('guide').close()">닫기 ×</button></div>
+<p class="desc">이미 구입한 복권과 회차·번호가 일치하는 항목만 선택하세요. 기록을 추가해도 실제 거래는 발생하지 않습니다.</p>
 <div class="row"><button class="iconBtn" id="guidePrev" onclick="moveGuide(-1)">‹ 이전</button><b id="guidePage"></b><button class="iconBtn" id="guideNext" onclick="moveGuide(1)">다음 ›</button></div>
 <div id="guideList"></div><div id="guideGrid"></div>
 <div class="row"><button class="btn" id="guideCopy" onclick="copyGuide()">번호 복사</button><button class="btn good" id="guideCheck" onclick="checkGuide()"></button></div>
 <p class="desc" id="guideInfo" aria-live="polite"></p>
-<button class="btn primary" style="width:100%" id="guideSave" onclick="saveGuide()">체크한 게임 구매 등록</button>
+<button class="btn primary" style="width:100%" id="guideSave" onclick="saveGuide()">선택한 내역 기록</button>
 </dialog>
 <script>
   // ===== 상태 =====
@@ -769,7 +776,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
     if(view==='settings'){showBudget();showBackup();showNotices();showOnly('viewSettings');setTitle('설정','기록 관리와 앱 정보');byId('settingsVersion').textContent=byId('versionInfo').textContent||'v'+currentVersion;}
 
     if(view === 'home'){
-      setTitle('나의 복권', '최신 추첨과 내 구매 내역');
+      setTitle('나의 복권', '비공식 기록 앱 · 판매 및 결제 기능 없음');
       showOnly('viewHome');try{dashboard()}catch(err){console.error(err);byId('ledger').textContent='구매 기록을 확인할 수 없습니다.'}
     } else if(view === 'lotto'){
       setTitle('번호 생성', '생성 후 번호를 확인하고 구매한 게임만 등록하세요');
@@ -827,7 +834,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
           <button class="btn" onclick="copyLastText()">방금 결과 텍스트 복사</button>
         </div>
         <div class="analysis">
-          <button class="btn primary" style="width:100%" onclick="openGuide('${tab}','${first.id}')">구매 도우미 열기</button>
+          <button class="btn primary" style="width:100%" onclick="openGuide('${tab}','${first.id}')">용지 대조 및 기록</button>
         </div>
       </div>
     `;
@@ -985,7 +992,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
     document.getElementById('drawStats').innerHTML = `
       <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div>${l.prizes?'<details><summary>등수별 1게임 세전 당첨금</summary>'+l.prizes.map((x,i)=>'<p>'+(i+1)+'등 · '+(x?money(x):'자료 없음')+'</p>').join('')+'</details>':''}${lottoRanking}</div>
       <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}${p.bonus?" · 보너스 "+p.bonus:""}</div>${groupRanking}<details><summary>자리별 최다 출현 숫자 보기</summary>${positionRanking}</details></div>
-      <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 동행복권 결과를 수집한 외부 데이터 저장소 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">공식 결과 확인</a></div>`;
+      <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 독립 공개 자료 papaya5rhw1984/lotto-data · 실제 결과는 동행복권 공식 발표와 대조하세요.</div>`;
     try { insights(lotto); } catch(error) { console.error('번호 분석',error); }
     notifyResults();
     try { dashboard(); } catch(error) { console.error('구매 현황',error); }
@@ -1223,32 +1230,11 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
   function showNotices(){
     const p=prefs();
     byId('noticeWins').checked=p.wins;byId('noticeLimit').checked=p.limit;
-    byId('noticeStatus').textContent=p.system&&window.Notification?.permission==='granted'?'기기 알림 켜짐':'앱 안에서만 표시';
-    byId('systemToggle').textContent=p.system?'기기 알림 끄기':'기기 알림 허용 요청';
+    byId('noticeStatus').textContent='앱 안에서만 표시';
   }
   function setNotice(){
     localStorage.setItem(prefKey,JSON.stringify({...prefs(),wins:byId('noticeWins').checked,limit:byId('noticeLimit').checked}));
     notifyResults();
-  }
-  async function enableSystem(){
-    try{
-      const p=prefs();
-      if(!p.system&&(!window.Notification||!navigator.serviceWorker||await Notification.requestPermission()!=='granted'))throw Error();
-      p.system=!p.system;localStorage.setItem(prefKey,JSON.stringify(p));showNotices();notifyResults();
-    }catch{byId('noticeStatus').textContent='권한 또는 기기 지원을 확인하세요. 앱 내 알림은 계속 사용할 수 있습니다.'}
-  }
-  const sending=new Set();
-  async function systemAlert(id,key,msg){
-    const name=prefKey+'.'+id;
-    if(sending.has(name)||!prefs().system||window.Notification?.permission!=='granted'||localStorage.getItem(name)===key)return;
-    sending.add(name);
-    try{
-      const reg=await navigator.serviceWorker.ready;
-      if(!prefs().system)return;
-      await reg.showNotification('나의 복권',{body:msg,tag:name});
-      localStorage.setItem(name,key);
-    }catch{byId('noticeStatus').textContent='기기 알림 전송 실패 · 앱 내 알림을 확인하세요.'}
-    finally{sending.delete(name)}
   }
   function notifyResults(){
     try{
@@ -1258,14 +1244,13 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
         if(!hits.length)continue;
         const label=t==='lotto'?'로또':'연금복권';
         out.push('<button class="btn good" onclick="openHistoryTab(\''+t+'\');byId(\'winFilter\').value=\'unseenWins\';renderHistory()">'+label+' 미확인 당첨 '+hits.length+'건 ›</button>');
-        const last=hits.reduce((a,b)=>target(t,b)>target(t,a)?b:a);
-        systemAlert(t,target(t,last)+'/'+last.id,label+' 당첨 내역을 확인하세요.');
+
       }
       const limit=Number(localStorage.getItem(budgetKey)),used=spend();
       if(p.limit&&limit>0&&used>=limit*.9){
         const tier=used>=limit?100:90,msg='월 구매한도 '+tier+'% 도달';
         out.push('<p>'+msg+' · 사용 '+money(used)+'</p>');
-        systemAlert('limit'+tier,monthOf(nowISO()),msg);
+
       }
       byId('notifications').innerHTML=out.join('');
     }catch(err){console.error(err)}
@@ -1314,7 +1299,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
       const part=batch.slice(i,i+5);
       html+='<article class="receipt"><b>'+(type==='lotto'?'LOTTO 6/45':'연금복권720+')+' · '+target(type,part[0])+'회</b>'+
         part.map((e,j)=>'<div><b>'+('ABCDE'[j])+'</b><code>'+(type==='lotto'?e.nums.map(n=>String(n).padStart(2,'0')).join(' '):e.group+'조 '+e.digits)+'</code><small>'+(e.bought?'구매':'모의')+'</small></div>').join('')+
-        '<button class="iconBtn" onclick="openGuide(\''+type+'\',\''+part[0].id+'\')">구매 도우미 열기</button></article>';
+        '<button class="iconBtn" onclick="openGuide(\''+type+'\',\''+part[0].id+'\')">용지 대조 및 기록</button></article>';
     }
     return html;
   }
@@ -1390,7 +1375,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
     byId('guidePrev').disabled=start===0;
     byId('guideNext').disabled=start+5>=items.length;
     byId('guideList').innerHTML=items.slice(start,start+5).map((x,i)=>
-      '<button aria-pressed="'+(x===e)+'" onclick="helper.index='+(start+i)+';drawGuide()"><b>'+'ABCDE'[i]+'</b><span>'+guideText(type,x)+'</span><small>'+(x.bought?'구매됨':checks.has(x.id)?'✓ 입력':'미입력')+'</small></button>').join('');
+      '<button aria-pressed="'+(x===e)+'" onclick="helper.index='+(start+i)+';drawGuide()"><b>'+'ABCDE'[i]+'</b><span>'+guideText(type,x)+'</span><small>'+(x.bought?'구매됨':checks.has(x.id)?'✓ 일치':'미선택')+'</small></button>').join('');
     const grid=byId('guideGrid');
     grid.innerHTML=Array.from({length:type==='lotto'?45:7},(_,i)=>{
       if(type==='pension')return '<b>'+(i?e.digits[i-1]:e.group+'조')+'</b>';
@@ -1399,8 +1384,8 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
     }).join('');
     byId('guideCopy').textContent='ABCDE'[index%5]+' 번호 복사';
     byId('guideCheck').disabled=!!e.bought;
-    byId('guideCheck').textContent=e.bought?'구매 등록됨':checks.has(e.id)?'입력 체크 해제':'입력 완료';
-    byId('guideInfo').textContent='전체 '+items.length+'건 중 입력 체크 '+checks.size+'건 · '+money(checks.size*1000)+' · 앱에서 결제되지 않습니다.';
+    byId('guideCheck').textContent=e.bought?'구매 등록됨':checks.has(e.id)?'선택 해제':'용지와 일치';
+    byId('guideInfo').textContent='전체 '+items.length+'건 중 일치 '+checks.size+'건 · '+money(checks.size*1000)+' · 앱에서 결제되지 않습니다.';
     byId('guideSave').disabled=!checks.size;
   }
   async function copyGuide(){
@@ -1422,7 +1407,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
   function saveGuide(){
     const {type,checks,items}=helper,list=loadArr(KEY[type]);
     const selected=list.filter(e=>checks.has(e.id)&&!e.bought&&items.some(x=>x.id===e.id&&target(type,e)===target(type,x)&&guideText(type,e)===guideText(type,x)));
-    if(selected.length!==checks.size)return alert('기록이 변경되었습니다. 도우미를 닫고 다시 열어 주세요.');
+    if(selected.length!==checks.size)return alert('기록이 변경되었습니다. 대조 창을 닫고 다시 열어 주세요.');
     if(!selected.length||!confirm('모든 페이지에서 체크한 '+selected.length+'건 · '+money(selected.length*1000)+'을 실제 구매하셨나요? 확인하면 구매 기록에만 반영됩니다.')||!allowCost(selected.length))return;
     selected.forEach(e=>markPaid(e,true));
     saveArr(KEY[type],list);
@@ -1754,7 +1739,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
             <button class="iconBtn" onclick="deleteItem('${type}','${e.id}')">삭제</button>
           </div>
         </div>
-        <button class="iconBtn" onclick="openGuide('${type}','${e.id}')">구매 도우미</button>
+        <button class="iconBtn" onclick="openGuide('${type}','${e.id}')">용지 대조</button>
         ${e.bought?'<div class="desc">구매일 '+dayKR(e.paidAt||e.ts)+' · '+methodName(e.method)+'</div>':''}
         ${ticketPanel(type,e)}${analysisHtml?'<details><summary>번호 분석</summary>'+analysisHtml+'</details>':''}
       </div>
@@ -1821,8 +1806,9 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
       pension: loadArr(KEY.pension),
     };
   }
-  function exportData(data=backupData()){
+  async function exportData(data=backupData()){
     const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    if(window.ledgerNative)return window.ledgerNative.send(blob,'json');
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1872,7 +1858,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
     try{
       const value=await cryptBackup(file||backupData(),pass,!!file);
       if(!byId('secret').open||lockedInput!==file)return;
-      if(file)applyBackup(value);else exportData(value);
+      if(file)applyBackup(value);else await exportData(value);
       byId('secret').close();
     }catch{byId('secretMsg').textContent='비밀번호, 파일 손상 여부 또는 저장 공간을 확인하세요.'}
     finally{byId('secretOK').disabled=false}
@@ -1945,6 +1931,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
     if(!item){ alert('항목을 찾지 못했어요.'); return; }
 
     const blob = await renderShareCardBlob(type, item);
+    if(window.ledgerNative)return window.ledgerNative.send(blob,'png');
     const file = new File([blob], `${type}_${id}.png`, {type:'image/png'});
 
     // Web Share API [Source](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API)
@@ -1987,7 +1974,7 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
 
     ctx.fillStyle = '#eaf0ff';
     ctx.font = '950 54px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-    ctx.fillText('로또번호 생성기', 120, 220);
+    ctx.fillText('내 복권 가계부', 120, 220);
 
     ctx.fillStyle = 'rgba(232,240,255,.72)';
     ctx.font = '850 30px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
@@ -2071,55 +2058,18 @@ a,#guide a,summary,#drawStats summary,.ranking tr.lead{color:var(--accent)}
   const reportVersion = msg => {
     document.getElementById('versionInfo').textContent = 'v' + currentVersion + ' · ' + msg;
   };
-  let checking = false;
-  async function checkVersion(){
-    if(!navigator.onLine) return reportVersion('오프라인');
-    if(checking || document.hidden) return;
-    checking = true;
-    reportVersion('업데이트 확인 중');
-    const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(),10000);
-    try {
-      const res = await fetch('./index.html',{cache:'no-store',signal:controller.signal});
-      if(!res.ok) throw Error();
-      const next = new DOMParser().parseFromString(await res.text(),'text/html').querySelector(versionSelector)?.content;
-      if(!next || !/^\d+\.\d+\.\d+$/.test(next)) throw Error();
-      if(next===currentVersion) return reportVersion('최신 버전');
-      if(next.localeCompare(currentVersion,'en',{numeric:true})<0) throw Error();
-      const key = 'lotto-update-'+next;
-      if(Date.now()-Number(sessionStorage.getItem(key))<60000) throw Error();
-      sessionStorage.setItem(key,String(Date.now()));
-      reportVersion('새 버전 적용 중');
-      const url = new URL(location.href);
-      url.searchParams.set('v',next);
-      location.replace(url.href);
-    } catch {
-      reportVersion(navigator.onLine?'업데이트 확인 지연':'오프라인');
-    } finally { clearTimeout(timer); checking=false; }
-  }
-  function refreshApp(){
-    checkVersion();
-    if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('./').then(r=>r?.update()).catch(()=>{});
-  }
-  window.addEventListener('offline',()=>reportVersion('오프라인'));
-  window.addEventListener('online',refreshApp);
-  window.addEventListener('pageshow',e=>{if(e.persisted) refreshApp();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshApp();});
+  function checkVersion(){reportVersion('Android 시험판 · 비공식 기록 앱')}
 
   // ===== 시작 =====
   window.addEventListener('load', async () => {
     updateNetworkBadge();
+    if(window.ledgerNative)byId('credits').textContent=window.ledgerNative.credits;
     loadDrawStats();
     window.addEventListener("online",loadDrawStats);
     document.addEventListener("visibilitychange",()=>{if(!document.hidden) loadDrawStats();});
 
     checkVersion();
     setInterval(()=>{if(!document.hidden && navigator.onLine) loadDrawStats()}, 15*60*1000);
-    // 서비스워커 등록(오프라인)
-    if('serviceWorker' in navigator){
-      try{ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}); }catch(e){}
-    }
-
     try{if(!localStorage.getItem(backupKey))snapshot()}catch{}
     const initial = (location.hash || '#home').replace('#','') || 'home';
     history.replaceState({view: initial}, '', '#'+initial);

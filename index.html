@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="app-version" content="3.0.0">
+  <meta name="app-version" content="4.0.0">
   <title>로또번호 생성기</title>
 
   <style>
@@ -264,6 +264,17 @@
     #switcher{display:flex;gap:6px;margin-bottom:12px}#switcher button{flex:1}
     @media(min-width:760px){#viewHome{grid-template-columns:1fr 1fr;align-items:start}#viewHome footer{grid-column:1/-1}.hero{position:sticky;top:112px}}
     @media(max-width:420px){.wrap{padding-inline:10px}.cardBd,.cardHd,.hero{padding-inline:13px}.row label select{width:100%}.row label{max-width:100%}#btnBack{padding:7px}.badge{font-size:11px}}
+#heat{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 0}
+#heat button{color:white;border:0;border-radius:8px;padding:7px 0;font:bold 15px system-ui;cursor:pointer}
+#heat small{display:block;font:11px system-ui}
+@media(max-width:580px){#heat{grid-template-columns:repeat(5,1fr)}}
+.receipt{background:#fffaf0;color:#242d36;padding:15px;border-radius:10px;font-variant-numeric:tabular-nums}
+.receipt div{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #c4bbaa;margin:9px 0;padding-top:9px}
+.receipt code{font-size:clamp(12px,3.7vw,18px);color:#922842}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.rules input{display:block;width:100%}
+.lab{padding:16px}.lab summary{font-weight:bold}.lab p{line-height:1.6;font-size:13px;color:var(--muted)}
+.lab select{margin:10px 0}.lab .ranking{font-size:13px}
 </style>
 </head>
 
@@ -304,8 +315,12 @@
       <div class="cardBd"><label>통계 기간　<select id="period" onchange="changePeriod()"><option value="0">역대 전체</option><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select></label>
 <div class="desc" style="margin-bottom:12px">로또 가중치·혼합 생성에도 선택한 기간이 적용됩니다.</div><div id="drawStats" class="results" aria-live="polite">통계를 불러오는 중입니다.</div></div>
     </div>
-</section>
-<section id="viewSettings" class="grid hidden"><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
+<div class="card lab"><b>로또 번호 분석</b><p>위에서 선택한 기간 기준 · 밝을수록 자주 나온 번호입니다. 번호를 눌러 상세 정보를 확인하세요.</p><div id="heat"></div><div class="analysis" id="detail"></div><p id="rare" style="white-space:pre-line"></p></div>
+<div class="card lab"><b>로또 생성 방식별 성과</b><p>선택 기간 중 판매 마감 전에 생성한 해당 회차 기록만 집계합니다. QR 등록 제외 · 당첨률은 3개 이상 일치 비율입니다.</p><select aria-label="성과 구분" id="perfScope" onchange="performanceTable()"><option value="all">전체</option><option value="paid">구매</option><option value="sim">모의</option></select><div id="perf"></div></div>
+<div class="card lab"><b>과거 데이터 시뮬레이션</b><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></div></section><section id="viewSettings" class="grid hidden">
+<div class="card lab"><b>월별 구매 한도</b><p>두 복권 합산 · 초과 시 경고합니다. 0원으로 저장하면 해제됩니다.</p><input id="limitInput" type="number" min="0" aria-label="월 한도 원" placeholder="금액(원)"> <button class="btn primary" onclick="saveLimit()">저장</button><p id="budgetState"></p></div>
+<div class="card lab"><b>자동 백업 · 이 기기</b><p>기록 변경 시 최근 사본을 보관합니다. 삭제 직전 사본은 다음 변경 전까지 복원 가능합니다. 브라우저 데이터 삭제 시 사본도 지워지므로 기기 변경 전에는 JSON을 내보내세요.</p><p id="backupInfo"></p><button class="btn" onclick="restoreLocal()">누락 기록 복원</button> <button class="btn ghost" onclick="if(confirm('자동 백업 사본만 삭제할까요?')){localStorage.removeItem(backupKey);showBackup()}">사본 삭제</button></div>
+<details class="card lab"><summary>업데이트 내역 · v4.0.0</summary><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
 <div class="row" style="margin-top:12px"><button class="btn" onclick="exportData()">내보내기(JSON)</button>
           <label class="btn" style="cursor:pointer">
             가져오기(JSON)
@@ -333,7 +348,7 @@
             <select id="lottoMode" onchange="onLottoModeChanged()">
               <option value="weighted" selected>가중치(핫 기반)</option>
               <option value="mix">혼합(핫 K개 + 랜덤)</option>
-              <option value="uniform">완전 랜덤</option>
+              <option value="custom">고급 맞춤</option><option value="uniform">완전 랜덤</option>
             </select>
           </div>
           <div id="mixHotBox">
@@ -341,7 +356,7 @@
             <input id="mixHotCount" type="number" min="0" max="6" value="4" />
           </div>
 
-          <button class="btn good" onclick="generateLotto()">생성</button>
+          <div id="customBox" class="analysis hidden" style="width:100%"><b>맞춤 조건</b><p>번호는 쉼표로 구분하세요. 나머지는 숫자 또는 범위(예: 2-4)를 입력하고 제한이 없으면 비워 두세요. 핫·콜드는 상위·하위 15개와 동률을 포함합니다.</p><div class="rules"><label>고정 번호<input id="fixed" placeholder="7,13"></label><label>제외 번호<input id="excluded" placeholder="4,19"></label><label>홀수<input id="rule_odd" placeholder="제한 없음"></label><label>핫넘버<input id="rule_hot" placeholder="제한 없음"></label><label>콜드넘버<input id="rule_cold" placeholder="제한 없음"></label><label>합계<input id="rule_sum" placeholder="100-170"></label><label>소수<input id="rule_prime" placeholder="제한 없음"></label><label>직전 회차 중복<input id="rule_repeat" placeholder="제한 없음"></label><label>최장 연속수<input id="rule_run" placeholder="제한 없음"></label><label>같은 끝자리 최대<input id="rule_ends" placeholder="제한 없음"></label><label>게임 간 최대 중복<input id="rule_overlap" placeholder="0-3"></label></div></div><button class="btn good" onclick="generateLotto()">생성</button>
           <button class="btn" onclick="copyLastText()">텍스트 복사</button>
         </div>
 
@@ -396,7 +411,7 @@
         <div class="row" style="margin-top:10px; align-items:stretch">
           <button class="btn primary" onclick="generatePensionRandom()">랜덤조 생성</button>
           <button class="btn" onclick="generatePensionFixed()">조 고정 생성</button>
-          <button class="btn good" onclick="generatePensionBalanced()">1~5조 균등분배</button>
+          <button class="btn good" onclick="pensionSet()">동일 번호 1~5조 한 세트 (5매 고정)</button><button class="btn good" onclick="generatePensionBalanced()">1~5조 균등분배</button>
         </div>
 
         <div class="row" style="margin-top:10px;">
@@ -454,7 +469,7 @@
         <div class="desc">최근 5개(하이라이트) + 전체 기록(최근 5개 제외)</div>
       </div>
       <div class="cardBd">
-        <div id="historyList" class="results"></div>
+        <label class="pill"><input type="checkbox" id="slipMode" onchange="renderHistory()">복권 용지 보기 · 최대 5개씩</label><p class="desc">구매 표시와 수정은 목록 보기에서 가능합니다.</p><div id="historyList" class="results"></div>
       </div>
     </div>
   </section>
@@ -490,7 +505,11 @@
     try{ return JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){ return []; }
   }
   function saveArr(key, arr){
-    localStorage.setItem(key, JSON.stringify(arr));
+    const removing=arr.length<loadArr(key).length;
+    if(removing)snapshot();
+    try{localStorage.setItem(key, JSON.stringify(arr));}
+    catch(err){alert('기기 저장 공간이 부족하거나 저장이 차단되었습니다. 기록을 내보낸 후 다시 시도하세요.');throw err;}
+    if(!removing)snapshot();
   }
 
   // ===== 네트워크 배지 =====
@@ -526,8 +545,8 @@
     byId('switcher').classList.toggle('hidden',active!=='lotto');
     byId('switcher').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',view===(i?'pension':'lotto')));
     window.scrollTo(0,0);
-    if(view==='stats'){showOnly('viewStats');setTitle('출현 분석','기간별 번호 순위와 자리별 통계');}
-    if(view==='settings'){showOnly('viewSettings');setTitle('설정','기록 관리와 앱 정보');byId('settingsVersion').textContent=byId('versionInfo').textContent||'v'+currentVersion;}
+    if(view==='stats'){performanceTable();showOnly('viewStats');setTitle('출현 분석','기간별 번호 순위와 자리별 통계');}
+    if(view==='settings'){showBudget();showBackup();showOnly('viewSettings');setTitle('설정','기록 관리와 앱 정보');byId('settingsVersion').textContent=byId('versionInfo').textContent||'v'+currentVersion;}
 
     if(view === 'home'){
       setTitle('나의 복권', '최신 추첨과 내 구매 내역');
@@ -632,7 +651,7 @@
       if(list.some(x=>x!==item&&ticketKey(type,x)===ticketKey(type,{...item,round:Number(value)})))return alert('같은 회차에 이미 저장된 번호입니다.');
       if(Number(value)!==target(type,item))delete item.received;
       item.round=Number(value);
-    }else markPaid(item,!item.bought);
+    }else {if(!item.bought&&!allowCost(1))return;markPaid(item,!item.bought);}
     saveArr(KEY[type],list);
     renderHistory();
   }
@@ -730,7 +749,7 @@
       <div class="item"><div class="itemTitle">로또 6/45 · ${l.draw_no}회 (${l.date})</div><div class="itemMeta">최신 당첨번호 ${l.numbers.join(', ')}${l.bonus_no ? ' + 보너스 '+l.bonus_no : ''}</div>${lottoRanking}</div>
       <div class="item"><div class="itemTitle">연금복권720+ · ${p.round}회 (${p.date})</div><div class="itemMeta">최신 1등 당첨번호 ${p.group}조 ${p.first}${p.bonus?" · 보너스 "+p.bonus:""}</div>${groupRanking}<details><summary>자리별 최다 출현 숫자 보기</summary>${positionRanking}</details></div>
       <div class="desc">${statusText} · ${lAge>=8||pAge>=8?'일부 회차가 오래되었을 수 있습니다. ':''}출처: 동행복권 결과를 수집한 외부 데이터 저장소 · <a href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer">공식 결과 확인</a></div>`;
-    dashboard();if(state.view==='history') renderHistory();
+    insights(lotto);dashboard();if(state.view==='history') renderHistory();
   }
   async function loadDrawStats(){
     try{
@@ -754,19 +773,19 @@
     }
   }
 
-  function getWeight(num){
-    if(!HOT_COUNTS.has(num)) return 1;
-    const counts = Array.from(HOT_COUNTS.values());
+  function getWeight(num,hot){
+    if(!hot.has(num)) return 1;
+    const counts = Array.from(hot.values());
     const min = Math.min(...counts);
     const max = Math.max(...counts);
-    const c = HOT_COUNTS.get(num);
+    const c = hot.get(num);
     if(max===min) return 5;
     const t = (c-min)/(max-min);
     return 1 + t*4; // 1~5
   }
 
-  function weightedPickOne(availableNums){
-    const weights = availableNums.map(n=>getWeight(n));
+  function weightedPickOne(availableNums,hot){
+    const weights = availableNums.map(n=>getWeight(n,hot));
     const total = weights.reduce((a,b)=>a+b,0);
     let r = Math.random()*total;
     for(let i=0;i<availableNums.length;i++){
@@ -776,7 +795,7 @@
     return availableNums[availableNums.length-1];
   }
 
-  function generateLottoOneSet(mode, mixHotCount){
+  function generateLottoOneSet(mode, mixHotCount,hot=HOT_COUNTS){
     const chosen = new Set();
 
     if(mode==='uniform'){
@@ -787,7 +806,7 @@
     if(mode==='weighted'){
       let available = Array.from({length:45}, (_,i)=>i+1);
       while(chosen.size<6){
-        const pick = weightedPickOne(available);
+        const pick = weightedPickOne(available,hot);
         chosen.add(pick);
         available = available.filter(n=>n!==pick);
       }
@@ -796,9 +815,9 @@
 
     // mix
     const k = clampInt(mixHotCount, 0, 6, 4);
-    let hotAvail = Array.from(HOT_COUNTS.keys());
+    let hotAvail = Array.from(hot.keys());
     while(chosen.size<k && hotAvail.length){
-      const pick = weightedPickOne(hotAvail);
+      const pick = weightedPickOne(hotAvail,hot);
       chosen.add(pick);
       hotAvail = hotAvail.filter(n=>n!==pick);
     }
@@ -806,8 +825,193 @@
     return Array.from(chosen).sort((a,b)=>a-b);
   }
 
+  const modes=['가중치','혼합','완전 랜덤','맞춤'];
+  const universe=Array.from({length:45},(_,i)=>i+1);
+  const fields=[['odd','홀수',6],['hot','핫넘버',6],['cold','콜드넘버',6],['sum','합계',255],['prime','소수',6],['repeat','직전 회차 중복',6],['run','최장 연속수',6],['ends','같은 끝자리 최대',6],['overlap','게임 간 최대 중복',6]];
+  function rules(){
+    function numbers(id){
+      const v=byId(id).value.trim();
+      const a=v?v.split(/[\s,]+/).map(Number):[];
+      if(a.some(n=>!universe.includes(n))||new Set(a).size!==a.length)throw Error('1~45 사이의 번호를 중복 없이 입력하세요.');
+      return a;
+    }
+    const fixed=numbers('fixed'), excluded=numbers('excluded');
+    const pool=universe.filter(n=>!fixed.includes(n)&&!excluded.includes(n));
+    if(fixed.length>6||fixed.some(n=>excluded.includes(n))||pool.length+fixed.length<6)throw Error('고정 번호와 제외 번호를 확인하세요.');
+    const limits=fields.map(([key,label,max])=>{
+      const v=byId('rule_'+key).value.trim();
+      if(!v)return [0,max];
+      if(!/^\d+(-\d+)?$/.test(v))throw Error(label+' 조건은 숫자 또는 범위로 입력하세요.');
+      const [a,b=a]=v.split('-').map(Number);
+      if(a>b||b>max)throw Error(label+' 범위를 확인하세요.');
+      return [a,b];
+    });
+    return {fixed,pool,limits};
+  }
+  function frequency(rows){
+    const counts=Array(46).fill(0);
+    for(const d of rows)for(const n of d.numbers)counts[n]++;
+    const order=universe.slice().sort((a,b)=>counts[b]-counts[a]||a-b);
+    return {counts,order,hot:new Map(order.filter(n=>counts[n]>=counts[order[14]]).map(n=>[n,counts[n]])),
+      cold:new Set(order.filter(n=>counts[n]<=counts[order[30]])),last:rows.at(-1).numbers};
+  }
+  function customGame(config,stats,prior,seen){
+    const {fixed,pool,limits}=config;
+    for(let attempt=0;attempt<4000;attempt++){
+      const available=pool.slice(),a=fixed.slice();
+      while(a.length<6)a.push(available.splice(randInt(0,available.length-1),1)[0]);
+      a.sort((x,y)=>x-y);
+      if(seen.has(a.join('-')))continue;
+      const count=fn=>a.filter(fn).length;
+      let run=1,longest=1;
+      const ends=Array(10).fill(0);
+      a.forEach((n,i)=>{ends[n%10]++;run=n===a[i-1]+1?run+1:1;longest=Math.max(longest,run)});
+      const vals=[count(n=>n%2),count(n=>stats.hot.has(n)),count(n=>stats.cold.has(n)),a.reduce((x,y)=>x+y),
+        count(n=>[2,3,5,7,11,13,17,19,23,29,31,37,41,43].includes(n)),count(n=>stats.last.includes(n)),longest,Math.max(...ends),Math.max(0,...prior.map(row=>count(n=>row.includes(n))))];
+      if(vals.every((v,i)=>(i===8&&!prior.length)||(v>=limits[i][0]&&v<=limits[i][1])))return a;
+    }
+    throw Error('조건에 맞는 중복 없는 조합을 찾지 못했습니다. 게임 수나 조건을 조정하세요.');
+  }
+  function makeCustom(count,ts,seen){
+    try{
+      const config=rules(),stats=frequency(draws.lotto.slice(-Number(byId('period').value)));
+      const prior=[],keys=new Set(),round=target('lotto',{ts});
+      for(const k of seen)if(k.startsWith(round+'/'))keys.add(k.split('/')[1]);
+      for(let i=0;i<count;i++){
+        const a=customGame(config,stats,prior,keys);keys.add(a.join('-'));prior.push(a);
+      }
+      const entries=prior.map(nums=>({id:uuid(),ts,fav:false,nums,modeLabel:'맞춤'}));
+      recordBatch('lotto',entries);
+      state.lastText=prior.map(a=>a.join(', ')).join('\n');
+      renderSavedNotice('resultsLotto',count+'게임을 저장했습니다.','lotto');
+    }catch(err){alert(err.message)}
+  }
+  function pensionSet(){
+    const ts=nowISO(),used=new Set(loadArr(KEY.pension).filter(e=>target('pension',e)===target('pension',{ts})).map(e=>e.digits));
+    let digits=randomSixDigits();
+    for(let i=0;i<500&&used.has(digits);i++)digits=randomSixDigits();
+    if(used.has(digits))return alert('다시 시도하세요.');
+    const entries=[1,2,3,4,5].map(group=>({id:uuid(),group,digits,ts,fav:false,template:'전 조 세트'}));
+    recordBatch('pension',entries);
+    state.lastText=entries.map(e=>e.group+'조 '+digits).join('\n');
+    renderSavedNotice('resultsPension','동일 번호 1~5조 세트를 저장했습니다.','pension');
+  }
+  function score(lines){
+    return '<table class="ranking"><thead><tr><th>방식</th><th>게임</th><th>평균 일치</th><th>당첨률</th></tr></thead><tbody>'+modes.map((name,i)=>{
+      const hits=lines[i],n=hits.length,w=hits.filter(v=>v>=3).length;
+      return '<tr><td>'+name+'</td><td>'+n+'</td><td>'+(n?(hits.reduce((x,y)=>x+y,0)/n).toFixed(2):'—')+'</td><td>'+(n?(100*w/n).toFixed(1)+'%':'—')+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  }
+  function performanceTable(){
+    const lines=modes.map(()=>[]),scope=byId('perfScope').value;
+    const start=draws.lotto.slice(-Number(byId('period').value))[0]?.draw_no;
+    for(const e of loadArr(KEY.lotto)){
+      const i=modes.findIndex(m=>String(e.modeLabel).startsWith(m)),r=target('lotto',e),d=draws.lotto[r-1];
+      if(i<0||!d||r<start||r!==target('lotto',{ts:e.ts})||Date.parse(e.ts)>=Date.parse(d.date+'T20:00:00+09:00'))continue;
+      if(scope!=='all'&&!!e.bought!==(scope==='paid'))continue;
+      lines[i].push(e.nums.filter(n=>d.numbers.includes(n)).length);
+    }
+    byId('perf').innerHTML=score(lines);
+  }
+  function insights(rows){
+    const {counts,order}=frequency(rows),max=counts[order[0]];
+    const gaps=universe.map(n=>({n,g:rows.length-1-rows.reduce((prev,d,i)=>d.numbers.includes(n)?i:prev,-1)})).sort((a,b)=>b.g-a.g);
+    byId('heat').innerHTML=universe.map(n=>'<button onclick="numberInfo('+n+')" style="background:rgba(76,216,181,'+(.06+.48*counts[n]/max)+')">'+n+'<small>'+counts[n]+'회</small></button>').join('');
+    byId('rare').textContent='저빈도 5개 · '+order.slice(-5).reverse().map(n=>n+'번 '+counts[n]+'회').join(' / ')+'\n미출현 기간 상위 · '+gaps.slice(0,5).map(x=>x.n+'번 '+x.g+'회').join(' / ');
+    numberInfo(order[0]);performanceTable();byId('simOut').textContent='';
+  }
+  function numberInfo(n){
+    const rows=draws.lotto.slice(-Number(byId('period').value)),hits=rows.filter(d=>d.numbers.includes(n));
+    const {order,counts}=frequency(hits.length?hits:rows);
+    byId('detail').textContent=n+'번 · '+hits.length+'회 출현'+(hits.length?' · 마지막 '+hits.at(-1).draw_no+'회 / 동반 '+order.filter(x=>x!==n).slice(0,3).map(x=>x+'번('+counts[x]+'회)').join(' '):'');
+  }
+  async function simulate(){
+    const data=draws.lotto, rounds=Number(byId('simN').value),span=Number(byId('period').value),out=byId('simOut');
+    if(data.length<=rounds)return alert('회차 자료를 기다려 주세요.');
+    const lines=modes.map(()=>[]),k=clampInt(byId('mixHotCount').value,0,6,4);
+    byId('simBtn').disabled=true;
+    try{
+      const config=rules();
+      for(let i=data.length-rounds;i<data.length;i++){
+        if(i%5===0){out.textContent='계산 중 · '+(data.length-i)+'회 남음';await new Promise(resolve=>setTimeout(resolve,0))}
+        const stats=frequency(data.slice(0,i).slice(-span));
+        for(let m=0;m<4;m++){
+          const seen=new Set(),prior=[];
+          for(let j=0;j<5;j++){
+            let a;
+            if(m===3)a=customGame(config,stats,prior,seen);
+            else for(let t=0;t<500;t++){
+              a=generateLottoOneSet(['weighted','mix','uniform'][m],k,stats.hot);
+              if(!seen.has(a.join('-')))break;
+              if(t===499)throw Error('조합 부족');
+            }
+            seen.add(a.join('-'));prior.push(a);
+            lines[m].push(a.filter(n=>data[i].numbers.includes(n)).length);
+          }
+        }
+      }
+      out.innerHTML=score(lines)+'<div class="desc">최근 '+rounds+'회 · 이전 '+(span||'전체')+'회 기준 · 혼합 K '+k+' · 매 실행마다 결과가 달라집니다.</div>';
+    }catch(e){out.textContent=e.message}finally{byId('simBtn').disabled=false}
+  }
+  const backupKey='lotto.local.v4';
+  const budgetKey='lotto.limit.v4';
+  function spend(){
+    const month=monthOf(nowISO());
+    return ['lotto','pension'].reduce((sum,t)=>sum+1000*loadArr(KEY[t]).filter(e=>e.bought&&monthOf(e.paidAt||e.ts)===month).length,0);
+  }
+  function allowCost(count){
+    const limit=Number(localStorage.getItem(budgetKey)),after=spend()+1000*count;
+    return !limit||after<=limit||confirm('이번 달 설정 한도보다 '+money(after-limit)+' 많습니다. 실제 구매 내역으로 기록할까요?');
+  }
+  function showBudget(){
+    let limit,used;
+    try{limit=Number(localStorage.getItem(budgetKey));used=spend()}catch{return;}
+    byId('limitInput').value=limit||'';
+    byId('budgetState').textContent='이번 달 '+money(used)+(limit?' / '+money(limit)+' · '+money(Math.abs(limit-used))+(used>limit?' 초과':' 남음'):' · 한도 미설정');
+    byId('budgetHome').textContent=byId('budgetState').textContent;
+  }
+  function saveLimit(){
+    const n=byId('limitInput').value;
+    if(!/^\d{1,10}$/.test(n))return alert('0 이상의 정수로 입력하세요.');
+    localStorage.setItem(budgetKey,String(Number(n)));showBudget();
+  }
+  function showBackup(){
+    let b;try{b=JSON.parse(localStorage.getItem(backupKey)||'null')}catch{byId('backupInfo').textContent='저장소 확인 필요';return;}
+    byId('backupInfo').textContent=b?new Date(b.time).toLocaleString('ko-KR')+' · 로또 '+b.lotto.length+'건 · 연금 '+b.pension.length+'건':'아직 백업이 없습니다.';
+  }
+  function snapshot(){
+    try{
+      const lotto=loadArr(KEY.lotto),pension=loadArr(KEY.pension);
+      if(lotto.length+pension.length)localStorage.setItem(backupKey,JSON.stringify({time:nowISO(),lotto,pension}));
+      showBackup();
+    }catch{byId('backupInfo').textContent='백업 실패 · JSON으로 내보내세요.';}
+  }
+  function restoreLocal(){
+    const b=JSON.parse(localStorage.getItem(backupKey)||'null');
+    if(!b)return alert('백업이 없습니다.');
+    if(!confirm('현재 기록에 백업에서 누락된 항목을 추가합니다. 같은 ID는 현재 값을 유지합니다.'))return;
+    for(const t of ['lotto','pension'])localStorage.setItem(KEY[t],JSON.stringify(mergeById(loadArr(KEY[t]),b[t])));
+    snapshot();dashboard();renderHistory();alert('복원 완료');
+  }
+  function slips(type,arr){
+    const batches=new Map();
+    for(const e of arr){
+      const id=target(type,e)+'/'+(e.batch||'old');
+      if(!batches.has(id))batches.set(id,[]);
+      batches.get(id).push(e);
+    }
+    let html='';
+    for(const batch of batches.values())for(let i=0;i<batch.length;i+=5){
+      const part=batch.slice(i,i+5);
+      html+='<article class="receipt"><b>'+(type==='lotto'?'LOTTO 6/45':'연금복권720+')+' · '+target(type,part[0])+'회</b>'+
+        part.map((e,j)=>'<div><b>'+('ABCDE'[j])+'</b><code>'+(type==='lotto'?e.nums.map(n=>String(n).padStart(2,'0')).join(' '):e.group+'조 '+e.digits)+'</code><small>'+(e.bought?'구매':'모의')+'</small></div>').join('')+
+        '<small>확인용 · '+new Date(part[0].ts).toLocaleDateString()+'</small></article>';
+    }
+    return html;
+  }
   function onLottoModeChanged(){
     const mode = document.getElementById('lottoMode').value;
+    byId('customBox').classList.toggle('hidden',mode!=='custom');
     document.getElementById('mixHotBox').classList.toggle('hidden', mode!=='mix');
   }
 
@@ -856,6 +1060,7 @@
     if(!anchor?.batch)return;
     const items=list.filter(e=>e.batch===anchor.batch&&!e.bought);
     if(!items.length||!confirm('같이 생성한 미표시 '+items.length+'건을 구매로 표시할까요?\n'+money(items.length*1000)+' · 실제 결제는 없습니다.'))return;
+    if(!allowCost(items.length))return;
     items.forEach(e=>markPaid(e,true));
     saveArr(KEY[type],list);renderHistory();
   }
@@ -873,6 +1078,7 @@
   }
   function monthOf(ts){return new Date(Date.parse(ts)+32400000).toISOString().slice(0,7);}
   function dashboard(){
+    showBudget();
     let costs=0,prizes=0,waiting=0,missing=0;
     const period=byId('ledgerPeriod').value,month=monthOf(nowISO());
     const cards=[];
@@ -936,6 +1142,7 @@
     }
     if(!changes.length)return alert('이미 구매로 표시된 번호입니다.');
     if(!confirm(games[0].round+'회 · 구매 등록 '+changes.length+'건 · 중복 제외 '+(games.length-changes.length)+'건\n'+changes.map(e=>e.nums.join(' ')).join('\n')+'\n실물과 일치합니까?'))return;
+    if(!allowCost(changes.length))return;
     changes.forEach(e=>markPaid(e,true));
     saveArr(KEY.lotto,list);byId('qrText').value='';
     byId('scopeFilter').value='paid';byId('winFilter').value='all';openHistoryTab('lotto');
@@ -961,6 +1168,7 @@
     const modeLabel = (mode==='weighted') ? '가중치(핫 기반)' : (mode==='mix') ? '혼합(핫+랜덤)' : '완전 랜덤';
 
     const entries = [], ts=nowISO(), seen=new Set(loadArr(KEY.lotto).map(e=>ticketKey('lotto',e)));
+    if(mode==='custom')return makeCustom(count,ts,seen);
     for(let i=0;i<count;i++){
       const entry=uniqueTicket('lotto',seen,()=>({id:uuid(),ts,fav:false,nums:generateLottoOneSet(mode,mixHotCount),modeLabel}));
       if(!entry)return alert('중복 없는 조합을 만들지 못했습니다. 다시 시도하세요.');
@@ -1082,6 +1290,7 @@
       return;
     }
 
+    if(byId("slipMode").checked){box.innerHTML=slips(type,arr);return;}
     const recent = arr.slice(0,5);
     const rest = arr.slice(5);
 
@@ -1193,8 +1402,8 @@
   }
 
   function clearAllConfirm(){
-    if(!confirm('정말 전체 기록을 삭제할까요? (되돌릴 수 없어요)')) return;
-    localStorage.removeItem(KEY.lotto);
+    if(!confirm('전체 기록을 삭제할까요? 기기 백업 사본은 설정에서 별도 삭제할 수 있습니다.')) return;
+    snapshot();localStorage.removeItem(KEY.lotto);
     localStorage.removeItem(KEY.pension);
     alert('삭제 완료');
     renderHistory();
@@ -1400,6 +1609,7 @@
       try{ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}); }catch(e){}
     }
 
+    try{if(!localStorage.getItem(backupKey))snapshot()}catch{}
     const initial = (location.hash || '#home').replace('#','') || 'home';
     history.replaceState({view: initial}, '', '#'+initial);
     setView(initial, {push:false});

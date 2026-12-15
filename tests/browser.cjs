@@ -71,6 +71,25 @@ const fs = require('node:fs');
  await p.fill('#limitInput','1000');
  await p.click('[onclick="saveLimit()"]');
  await go('home');assert((await p.innerText('#notifications')).includes('100%'));
+ assert.equal(await p.locator('#bestBalls .rankBall').count(),5);
+ assert.deepEqual(await p.locator('.dock button').allTextContents(),['홈','번호 생성','내 복권','분석','설정']);
+ await go('settings');
+ await p.selectOption('#skin','dark');await p.selectOption('#typeSize','20');
+ await p.reload();await p.waitForSelector('#skin');
+ assert.deepEqual(await p.evaluate(()=>[document.documentElement.dataset.theme,getComputedStyle(document.documentElement).fontSize]),['dark','20px']);
+ await p.selectOption('#skin','light');
+ assert.equal(await p.getAttribute('html','data-theme'),'light');
+ for(const width of [320,390,1024]){
+   await p.setViewportSize({width,height:800});
+   for(const tab of ['home','lotto','pension','history','stats','settings']){
+     await go(tab);
+     if(tab==='stats')await p.evaluate(()=>document.querySelectorAll('#viewStats details.lab').forEach(el=>el.open=true));
+     const extra=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+     assert(extra<=1,tab+' '+width+' overflow '+extra);
+     assert.equal(await p.locator('.dock [aria-current="page"]').count(),1);
+   }
+ }
+ await go('home');await p.click('.quick button:nth-child(2)');assert(await p.isVisible('#viewPension'));
  assert.deepEqual(errors,[]);
  console.log('Passed');
  } finally{await browser.close()}

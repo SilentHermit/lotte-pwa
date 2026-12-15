@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="app-version" content="4.1.0">
+  <meta name="app-version" content="4.1.1">
   <title>로또번호 생성기</title>
 
   <style>
@@ -332,7 +332,7 @@
 <div class="card lab"><b>과거 데이터 시뮬레이션</b><p>회차별로 이전 자료만 사용해 방식당 5게임을 비교합니다. 위의 통계 기간과 생성 탭의 맞춤 조건·혼합 개수를 적용합니다. 기록과 손익에 저장되지 않으며 미래 당첨을 예측하지 않습니다.</p><select id="simN" aria-label="시험 기간"><option value="10">최근 10회</option><option value="30">최근 30회</option><option value="52">최근 52회</option><option value="100">최근 100회</option></select> <button class="btn primary" id="simBtn" onclick="simulate()">비교 실행</button><div id="simOut" aria-live="polite"></div></div></section><section id="viewSettings" class="grid hidden">
 <div class="card lab"><b>월별 구매 한도</b><p>두 복권 합산 · 초과 시 경고합니다. 0원으로 저장하면 해제됩니다.</p><input id="limitInput" type="number" min="0" aria-label="월 한도 원" placeholder="금액(원)"> <button class="btn primary" onclick="saveLimit()">저장</button><p id="budgetState"></p></div>
 <div class="card lab"><b>자동 백업 · 이 기기</b><p>기록 변경 시 최근 사본을 보관합니다. 삭제 직전 사본은 다음 변경 전까지 복원 가능합니다. 브라우저 데이터 삭제 시 사본도 지워지므로 기기 변경 전에는 JSON을 내보내세요.</p><p id="backupInfo"></p><button class="btn" onclick="restoreLocal()">누락 기록 복원</button> <button class="btn ghost" onclick="if(confirm('자동 백업 사본만 삭제할까요?')){localStorage.removeItem(backupKey);showBackup()}">사본 삭제</button></div>
-<details class="card lab"><summary>업데이트 내역 · v4.1.0</summary><p>4.1.0　구매 도우미 · 게임별 복사와 입력 체크, 선택 구매 등록</p><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
+<details class="card lab"><summary>업데이트 내역 · v4.1.1</summary><p>4.1.1　연금복권 생성 직후 조별 번호 표시 및 새 기록 보기 개선</p><p>4.1.0　구매 도우미 · 게임별 복사와 입력 체크, 선택 구매 등록</p><p>4.0.1　홈 당첨번호와 월 구매한도 표시 복구</p><p>4.0.0　맞춤 생성, 성과·번호 분석, 과거 시뮬레이션, 용지 보기, 월 한도, 연금 세트, 업데이트 내역, 기기 백업</p><p>3.0.0　하단 메뉴와 홈 개편</p><p>2.3.0　QR 등록과 구매 손익</p><p>2.2.0　당첨 확인과 기간별 통계</p><p>2.1.0　자동 업데이트</p></details><div class="card"><div class="cardHd"><div class="ttl">기록 백업 및 복원</div><p class="desc">번호와 구매 기록은 현재 기기의 브라우저에 저장됩니다. 기기를 바꾸기 전에 JSON 파일을 내보내세요.</p></div><div class="cardBd">
 <div class="row" style="margin-top:12px"><button class="btn" onclick="exportData()">내보내기(JSON)</button>
           <label class="btn" style="cursor:pointer">
             가져오기(JSON)
@@ -417,7 +417,7 @@
 
         <div style="margin-top:12px" class="analysis">
           <b>조 전략 템플릿</b><br/>
-          • 랜덤조 · • 조 고정 · • 1~5조 균등분배 · • 선택조 랜덤
+          • 동일 번호 세트(5매 고정) · 랜덤조 · • 조 고정 · • 1~5조 균등분배 · • 선택조 랜덤
         </div>
 
         <div class="row" style="margin-top:10px; align-items:stretch">
@@ -439,17 +439,17 @@
           <button class="btn" onclick="copyLastText()">텍스트 복사</button>
         </div>
 
-        <div style="margin-top:12px" class="pill">결과는 “연금 기록”에만 저장됩니다</div>
+        <div style="margin-top:12px" class="pill">생성한 번호는 연금 기록에 자동 저장됩니다</div>
       </div>
     </div>
 
     <div class="card">
       <div class="cardHd">
         <div class="ttl">생성 결과</div>
-        <div class="desc">생성 후 이 화면은 초기화되어 번호를 남기지 않습니다.</div>
+        <div class="desc">방금 생성한 번호를 조별로 확인하세요.</div>
       </div>
       <div class="cardBd">
-        <div id="resultsPension" class="results"></div>
+        <div id="resultsPension" aria-live="polite" class="results"></div>
       </div>
     </div>
   </section>
@@ -614,13 +614,15 @@
     `;
   }
 
-  function renderSavedNotice(targetId, msg, tab){
+  function renderSavedNotice(targetId, msg, tab, entries=[]){
     const box = document.getElementById(targetId);
-    const first=loadArr(KEY[tab])[0];
+    const first=entries[0]||loadArr(KEY[tab])[0];
+    const preview=entries.length ? '<div class="analysis"><b>제'+first.round+'회 · '+entries.length+'매</b>'+
+      entries.map(e=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+e.group+'조</span><strong style="font:700 19px monospace;letter-spacing:.14em;color:var(--text)">'+e.digits+'</strong></div>').join('')+'</div>' : '';
     box.innerHTML = `
       <div class="item">
         <div class="itemTitle">저장 완료</div>
-        <div class="itemMeta">${msg}</div>
+        <div class="itemMeta">${msg}</div>${preview}
         <div class="row" style="margin-top:10px">
           <button class="btn good" onclick="openHistoryTab('${tab}')">기록에서 보기</button>
           <button class="btn" onclick="copyLastText()">방금 결과 텍스트 복사</button>
@@ -630,9 +632,14 @@
         </div>
       </div>
     `;
+    if(entries.length)box.scrollIntoView({block:'nearest'});
   }
 
   function openHistoryTab(tab){
+    if(tab==='pension'){
+      byId('scopeFilter').value='all';
+      byId('winFilter').value='all';
+    }
     setView('history');
     setHistoryTab(tab);
   }
@@ -918,7 +925,7 @@
     const entries=[1,2,3,4,5].map(group=>({id:uuid(),group,digits,ts,fav:false,template:'전 조 세트'}));
     recordBatch('pension',entries);
     state.lastText=entries.map(e=>e.group+'조 '+digits).join('\n');
-    renderSavedNotice('resultsPension','동일 번호 1~5조 세트를 저장했습니다.','pension');
+    renderSavedNotice('resultsPension','동일 번호 1~5조 세트를 저장했습니다.','pension',entries);
   }
   function score(lines){
     return '<table class="ranking"><thead><tr><th>방식</th><th>게임</th><th>평균 일치</th><th>당첨률</th></tr></thead><tbody>'+modes.map((name,i)=>{
@@ -1295,7 +1302,7 @@
     }
     recordBatch('pension',entries);
     state.lastText = entries.map((e,i)=>`${i+1}) ${e.group}조 ${e.digits}`).join('\n');
-    renderSavedNotice('resultsPension', `${count}매가 연금 기록에 저장되었습니다.`, 'pension');
+    renderSavedNotice('resultsPension', `${count}매가 연금 기록에 저장되었습니다.`, 'pension',entries);
   }
 
   function generatePensionRandom(){ generatePensionTickets('랜덤조', ()=>randInt(1,5)); }

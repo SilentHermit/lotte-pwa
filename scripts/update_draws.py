@@ -23,7 +23,15 @@ def validate(rows, kind):
             n = r['numbers']
             if len(n) != 6 or len(set(n)) != 6 or any(type(x) is not int or x < 1 or x > 45 for x in n):
                 raise ValueError(f'lotto: invalid numbers at {r[key]}')
-            clean.append({'draw_no': r[key], 'date': r['date'][:10], 'numbers': n, 'bonus_no': r['bonus_no']})
+            if type(r['bonus_no']) is not int or not 1 <= r['bonus_no'] <= 45 or r['bonus_no'] in n:
+                raise ValueError('Invalid bonus ball')
+            row = {'draw_no': r[key], 'date': r['date'][:10], 'numbers': n, 'bonus_no': r['bonus_no']}
+            if 'divisions' in r:
+                prizes = [d.get('prize') for d in r['divisions']]
+                if len(prizes) != 5 or any(p is not None and (type(p) is not int or not 0 < p <= 9007199254740991) for p in prizes):
+                    raise ValueError('Invalid prizes')
+                row['prizes'] = prizes
+            clean.append(row)
         else:
             if type(r.get('group')) is not int or not 1 <= r['group'] <= 5 or not isinstance(r.get('first'), str) or len(r['first']) != 6 or not r['first'].isascii() or not r['first'].isdigit():
                 raise ValueError(f'pension: invalid numbers at {r[key]}')
@@ -42,6 +50,8 @@ def update(kind, filename, local_source=None):
         with urllib.request.urlopen(req, timeout=45) as response:
             incoming = json.load(response)
     clean = validate(incoming, kind)
+    if kind == 'lotto' and not all('prizes' in row for row in clean):
+        raise ValueError('Missing prize data')
     if path.exists():
         old = validate(json.loads(path.read_text()), kind)
         if len(clean) < len(old):
